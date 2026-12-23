@@ -85,6 +85,7 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   ├── session.ts                  → getReader(), requireReader(), requireAdmin()
 │   ├── data/                       → Query & business logic server-only per domain (chapters.ts, coins.ts, catalog.ts, stats.ts …)
 │   ├── pricing.ts                  → Hitung rupiah per bab, harga bundel, biaya sisa (fungsi murni)
+│   ├── dates.ts                    → Tanggal Asia/Jakarta (kunci bonus harian) & label "Hari ini/Kemarin/17 Des"
 │   ├── reading-prefs.ts            → Preferensi ruang baca (tema, ukuran huruf) ↔ cookie `kr_reading`, dipakai server & client
 │   └── utils.ts
 ├── types/                          → Type bersama lintas domain (turunan dari schema Drizzle)

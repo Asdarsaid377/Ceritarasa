@@ -78,7 +78,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** ReaderShell
 - **Referensi desain:** canvas → `Beranda` (header); `DetailNovel` (varian detail)
 - **Pola kelas kunci:** `sticky top-0 min-h-15 py-2 pr-3`; biasa `bg-background pl-4` + nama `font-serif text-[22px] font-semibold text-primary truncate`, pil saldo `bg-surface-secondary`; detail (`/novel/*`) `bg-surface-secondary pl-1` + BackButton, pil saldo `bg-card`; pil `min-h-11 rounded-full pr-3.5 pl-2.5 text-sm font-semibold`
-- **Catatan:** client sejak feature 07 (`usePathname` memilih varian). Tidak dirender di `/baca/*` (ruang baca punya header sendiri). `balanceLabel` null → pil menampilkan "Dompet". Lonceng notifikasi menyusul (feature 25, artboard `BerandaLonceng`)
+- **Catatan:** client sejak feature 07 (`usePathname` memilih varian). Tidak dirender di `/baca/*` (ruang baca punya header sendiri). `balanceLabel` null → pil menampilkan "Dompet". Di `/dompet`: pita `bg-info-soft text-info text-[13px] font-semibold` "Mode prototipe: pembayaran simulasi" di atas header, pil diganti `span h-11` (artboard `Dompet`). Lonceng notifikasi menyusul (feature 25, artboard `BerandaLonceng`)
 
 ### BottomNav
 - **Path:** components/reader/BottomNav.tsx
@@ -257,3 +257,23 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/baca/[novelSlug]/[no]/page.tsx (fallback Suspense)
 - **Referensi desain:** tidak ada artboard khusus — pola kerangka `BerandaMemuat` dengan tata letak `BacaTerang`
 - **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`
+
+### WalletPanel
+- **Path:** components/reader/WalletPanel.tsx
+- **Dipakai di:** WalletContent
+- **Referensi desain:** canvas → `Dompet`, `DompetDiambil`
+- **Pola kelas kunci:** kartu saldo `rounded-xl border-b-8 border-primary-hover bg-primary px-5 pt-6 pb-5 gap-5 text-primary-foreground`, saldo `font-serif text-5xl leading-[58px] font-medium` (`aria-live`); tombol bonus `w-full bg-primary-foreground text-primary` + ikon Gift; sudah diambil `min-h-12 rounded-lg border border-primary-foreground/45` + Check; status `role=status rounded-lg bg-success-soft text-success px-3.5 py-3 text-sm font-semibold` (gagal: `role=alert bg-destructive-soft text-destructive`); paket = `button min-h-19 rounded-xl border bg-card px-4 py-3.5`, label `h-6 rounded-sm px-2 text-xs font-semibold` (hemat `bg-success-soft text-success`, lain `bg-primary-soft text-primary`), teks bonus `text-sm font-semibold text-success`, info `text-[13px] text-text-secondary`, harga `font-semibold tabular-nums`
+- **Catatan:** client. Tanpa sesi → `signIn.anonymous()` dulu. Label "hemat" = paket dengan rupiah/koin termurah (dihitung, bukan teks tetap). `router.refresh()` setelah berhasil
+
+### WalletHistory
+- **Path:** components/reader/WalletHistory.tsx
+- **Dipakai di:** WalletContent
+- **Referensi desain:** canvas → `Dompet` (riwayat), `DompetKosong`
+- **Pola kelas kunci:** h2 `text-xl font-semibold pb-2`; `li flex justify-between gap-4 border-t py-3.5`, judul `font-medium`, sub `text-sm text-text-secondary`, jumlah `font-semibold tabular-nums` (`text-success` bila +, `text-foreground` bila −, minus `−`); kosong `rounded-xl bg-surface-secondary px-6 py-7` + ikon Wallet `size-8 text-primary`
+- **Catatan:** judul per jenis ledger (Bonus harian, Isi koin, Bonus paket, Buka bab N, Buka N bab, Koreksi saldo + "Alasan: …"). Bundel memakai `note` "<n> bab · <judul novel>" (ditulis feature 10)
+
+### WalletContent
+- **Path:** components/reader/WalletContent.tsx
+- **Dipakai di:** app/(reader)/dompet/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `Dompet`
+- **Catatan:** server; `getWallet(readerId)` + `getAppSettings()` (jumlah bonus harian)

@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 08 Ruang Baca & Gate Bab (diverifikasi user 2026-12-23)
-**Sedang dikerjakan:** 09 Dompet
-**Berikutnya:** 10 Buka Bab
+**Terakhir selesai:** 09 Dompet (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 10 Buka Bab
+**Berikutnya:** 11 Rak Saya
 
 ---
 
@@ -28,7 +28,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 06 Jelajah
 - [x] 07 Detail Novel
 - [x] 08 Ruang Baca & Gate Bab
-- [ ] 09 Dompet
+- [x] 09 Dompet
 - [ ] 10 Buka Bab
 - [ ] 11 Rak Saya
 - [ ] 12 Komentar
@@ -123,3 +123,6 @@ _Format: tanggal — keputusan — alasan._
 - Docker belum terpasang di mesin dev. Pengujian sementara: server PGlite (`@electric-sql/pglite-socket`, dipasang di scratchpad, bukan di project) di port 5432 dengan `-m 20`; wajib `DATABASE_POOL_MAX=1` di `.env.local`.
 - `.env.example` di working tree berisi baris token GitHub (`ghp_…`) yang tidak sengaja tertempel — jangan di-commit; token harus di-revoke.
 - npm 11 memblokir install script esbuild — sengaja tidak di-approve, tool tetap jalan (lihat `library-docs.md`).
+- 2026-12-23 — (09) Pembelian paket di prototipe = simulasi: baris `topup` dengan `ref = sim:<uuid>` dan catatan "Pembelian simulasi (prototipe)", ditambah baris `package_bonus` bila paket berbonus; pita "Mode prototipe" di header Dompet. Diganti alur QRIS di feature 24.
+- 2026-12-23 — (09) Bonus harian idempoten lewat indeks unik ledger `(reader_id, type, ref)` dengan `ref` = tanggal Asia/Jakarta (`lib/dates.ts`, file baru, dicatat di architecture); klaim ganda/paralel → "Bonus hari ini sudah diambil.". `daily_bonus_coins = 0` menyembunyikan tombol bonus.
+- 2026-12-23 — (09) "1 bab = N koin" di kartu saldo memakai harga bab berbayar terbit yang paling sering dipakai — harga bab bisa berbeda per bab, tidak ada satu harga global.
