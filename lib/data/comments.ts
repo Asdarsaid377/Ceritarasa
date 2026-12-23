@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, sql } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -128,3 +128,83 @@ export async function createComment(
     return { success: false, error: "Komentar gagal dikirim" };
   }
 }
+
+// ─── Dashboard: moderasi (feature 19). Pemanggil wajib sudah lolos requireAdmin(). ─────────────────────
+
+export const COMMENTS_PAGE = 50;
+export const COMMENTS_MAX = 1000;
+
+export type CommentState = (typeof comments.$inferSelect)["state"];
+
+export type AdminComment = {
+  id: string;
+  authorName: string;
+  body: string;
+  state: CommentState;
+  createdAt: Date;
+  novelTitle: string;
+  novelCoverPath: string | null;
+};
+
+// Tab "Menunggu" (pending) atau "Semua"; terbaru dulu. Hitungan tab selalu dari seluruh tabel.
+export async function getAdminComments(
+  pendingOnly: boolean,
+  limit: number,
+): Promise<Result<{ comments: AdminComment[]; hasMore: boolean; pendingCount: number; totalCount: number }>> {
+  await connection();
+  try {
+    const [rows, [counts]] = await Promise.all([
+      db
+        .select({
+          id: comments.id,
+          authorName: comments.authorName,
+          body: comments.body,
+          state: comments.state,
+          createdAt: comments.createdAt,
+          novelTitle: novels.title,
+          novelCoverPath: novels.coverPath,
+        })
+        .from(comments)
+        .innerJoin(novels, eq(comments.novelId, novels.id))
+        .where(pendingOnly ? eq(comments.state, "pending") : undefined)
+        .orderBy(desc(comments.createdAt), desc(comments.id))
+        .limit(limit + 1),
+      db
+        .select({
+          pending: sql<number>`count(*) filter (where ${comments.state} = 'pending')::int`,
+          total: sql<number>`count(*)::int`,
+        })
+        .from(comments),
+    ]);
+    return {
+      success: true,
+      data: { comments: rows.slice(0, limit), hasMore: rows.length > limit, pendingCount: counts?.pending ?? 0, totalCount: counts?.total ?? 0 },
+    };
+  } catch (error) {
+    console.error("[data/comments.getAdminComments]", error);
+    return { success: false, error: "Daftar komentar gagal dimuat" };
+  }
+}
+
+// Setujui (tampil untuk umum) atau sembunyikan. Komentar yang sudah disetujui boleh disembunyikan lagi, dan sebaliknya.
+export async function setCommentState(id: string, state: Exclude<CommentState, "pending">): Promise<boolean> {
+  try {
+    const rows = await db.update(comments).set({ state }).where(eq(comments.id, id)).returning({ id: comments.id });
+    return rows.length === 1;
+  } catch (error) {
+    console.error("[data/comments.setCommentState]", error);
+    return false;
+  }
+}
+
+// Hapus permanen (komentar bukan catatan uang — boleh dihapus). Sudah tidak ada = dianggap berhasil.
+export async function deleteComment(id: string): Promise<boolean> {
+  try {
+    await db.delete(comments).where(eq(comments.id, id));
+    return true;
+  } catch (error) {
+    console.error("[data/comments.deleteComment]", error);
+    return false;
+  }
+}
+

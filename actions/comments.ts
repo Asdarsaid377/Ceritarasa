@@ -1,9 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { COMMENT_BODY_MAX, COMMENT_NAME_MAX, createComment } from "@/lib/data/comments";
-import { getReader } from "@/lib/session";
+import { COMMENT_BODY_MAX, COMMENT_NAME_MAX, createComment, deleteComment, setCommentState } from "@/lib/data/comments";
+import { getReader, requireAdmin } from "@/lib/session";
 
 type ActionResult = { success: true } | { success: false; error: string };
 
@@ -24,3 +25,21 @@ export async function createCommentAction(input: { novelId: string; authorName: 
   if (result.error === "NOVEL_NOT_FOUND") return { success: false, error: "Novel ini sudah tidak tersedia." };
   return { success: false, error: "Komentar gagal dikirim. Coba lagi." };
 }
+
+// ─── Moderasi dashboard (feature 19) — admin saja; detail novel pembaca langsung mengikuti ─────────────
+
+const moderateSchema = z.object({ id: z.uuid(), action: z.enum(["approve", "hide", "delete"]) });
+
+export async function moderateCommentAction(input: { id: string; action: "approve" | "hide" | "delete" }): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = moderateSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: "Permintaan tidak valid." };
+  const { id, action } = parsed.data;
+  const ok = action === "delete" ? await deleteComment(id) : await setCommentState(id, action === "approve" ? "approved" : "hidden");
+  if (!ok) {
+    return { success: false, error: action === "delete" ? "Komentar gagal dihapus. Coba lagi." : "Komentar ini sudah tidak ada atau gagal diubah. Muat ulang halaman." };
+  }
+  revalidatePath("/", "layout");
+  return { success: true };
+}
+
