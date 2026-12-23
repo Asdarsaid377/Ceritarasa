@@ -8,7 +8,6 @@ import { db } from "@/db";
 import {
   banners,
   chapters,
-  coinPackages,
   genres,
   libraryItems,
   novels,
@@ -16,7 +15,8 @@ import {
   shelves,
   unlocks,
 } from "@/db/schema";
-import { rupiahPerCoinRange, type RupiahRange } from "@/lib/pricing";
+import { getRupiahRate } from "@/lib/data/coins";
+import type { RupiahRange } from "@/lib/pricing";
 
 // Data minimal untuk kartu novel di rak/grid — tanpa sinopsis atau isi bab
 export type NovelCardData = {
@@ -220,16 +220,13 @@ export async function getNovelDetail(slug: string, readerId: string | null): Pro
     if (!novel) return { success: true, data: null };
 
     const publishedOfNovel = and(eq(chapters.novelId, novel.id), eq(chapters.state, "published"));
-    const [chapterRows, packageRows, unlockedRows, progressRows, savedRows] = await Promise.all([
+    const [chapterRows, rupiahRate, unlockedRows, progressRows, savedRows] = await Promise.all([
       db
         .select({ id: chapters.id, no: chapters.no, title: chapters.title, price: chapters.price })
         .from(chapters)
         .where(publishedOfNovel)
         .orderBy(asc(chapters.no)),
-      db
-        .select({ coins: coinPackages.coins, bonus: coinPackages.bonus, priceIdr: coinPackages.priceIdr })
-        .from(coinPackages)
-        .where(eq(coinPackages.active, true)),
+      getRupiahRate(),
       readerId
         ? db
             .select({ chapterId: unlocks.chapterId })
@@ -264,7 +261,7 @@ export async function getNovelDetail(slug: string, readerId: string | null): Pro
         chapters: chapterList,
         lastReadChapterId: chapterList.some((chapter) => chapter.id === lastReadId) ? lastReadId : null,
         saved: savedRows.length > 0,
-        rupiahRate: rupiahPerCoinRange(packageRows),
+        rupiahRate,
       },
     };
   } catch (error) {

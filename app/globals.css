@@ -53,6 +53,57 @@
   --info-soft: #e2edf5;
 
   --radius: 0.625rem;
+
+  /* Ruang baca: tiga tema, masing-masing dua warna utama + garis + tepi kontrol (canvas → BacaTerang/Krem/Gelap) */
+  --reader-light-bg: #fffdfc;
+  --reader-light-fg: #2b2226;
+  --reader-light-line: #e4d8d8;
+  --reader-light-edge: #917d85;
+  --reader-sepia-bg: #f4e8d3;
+  --reader-sepia-fg: #3a2b20;
+  --reader-sepia-line: #dccbaf;
+  --reader-sepia-edge: #8c7759;
+  --reader-dark-bg: #1b1618;
+  --reader-dark-fg: #cfc3c1;
+  --reader-dark-line: #3d3437;
+  --reader-dark-edge: #85777a;
+  /* Sheet di tema Gelap ikut gelap; tema lain memakai popover */
+  --reader-dark-sheet: #282123;
+  --reader-dark-sheet-fg: #dcd1cf;
+  --reader-dark-sheet-edge: #8f8184;
+}
+
+/* Tema aktif ruang baca → token reader-* (dipasang di ruang baca dan di sheet yang di-portal ke body) */
+[data-reader-theme="light"],
+[data-reader-theme="sepia"] {
+  --reader-sheet: var(--popover);
+  --reader-sheet-fg: var(--popover-foreground);
+  --reader-sheet-edge: var(--input);
+  --reader-cta: var(--primary);
+  --reader-cta-fg: var(--primary-foreground);
+}
+[data-reader-theme="light"] {
+  --reader-bg: var(--reader-light-bg);
+  --reader-fg: var(--reader-light-fg);
+  --reader-line: var(--reader-light-line);
+  --reader-edge: var(--reader-light-edge);
+}
+[data-reader-theme="sepia"] {
+  --reader-bg: var(--reader-sepia-bg);
+  --reader-fg: var(--reader-sepia-fg);
+  --reader-line: var(--reader-sepia-line);
+  --reader-edge: var(--reader-sepia-edge);
+}
+[data-reader-theme="dark"] {
+  --reader-bg: var(--reader-dark-bg);
+  --reader-fg: var(--reader-dark-fg);
+  --reader-line: var(--reader-dark-line);
+  --reader-edge: var(--reader-dark-edge);
+  --reader-sheet: var(--reader-dark-sheet);
+  --reader-sheet-fg: var(--reader-dark-sheet-fg);
+  --reader-sheet-edge: var(--reader-dark-sheet-edge);
+  --reader-cta: var(--reader-dark-sheet-fg);
+  --reader-cta-fg: var(--reader-dark-bg);
 }
 
 @theme inline {
@@ -97,6 +148,24 @@
   --color-warning-soft: var(--warning-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+
+  /* Ruang baca — tema aktif */
+  --color-reader-bg: var(--reader-bg);
+  --color-reader-fg: var(--reader-fg);
+  --color-reader-line: var(--reader-line);
+  --color-reader-edge: var(--reader-edge);
+  --color-reader-sheet: var(--reader-sheet);
+  --color-reader-sheet-fg: var(--reader-sheet-fg);
+  --color-reader-sheet-edge: var(--reader-sheet-edge);
+  --color-reader-cta: var(--reader-cta);
+  --color-reader-cta-fg: var(--reader-cta-fg);
+  /* Ruang baca — warna tetap per tema (contoh tombol tema, latar luar kolom di desktop) */
+  --color-reader-light-bg: var(--reader-light-bg);
+  --color-reader-light-fg: var(--reader-light-fg);
+  --color-reader-sepia-bg: var(--reader-sepia-bg);
+  --color-reader-sepia-fg: var(--reader-sepia-fg);
+  --color-reader-dark-bg: var(--reader-dark-bg);
+  --color-reader-dark-fg: var(--reader-dark-fg);
 
   /* Bayangan sampul novel (sistem desain → Kartu novel), diturunkan dari warna foreground */
   --shadow-cover: 0 1px 2px color-mix(in srgb, var(--foreground) 16%, transparent),

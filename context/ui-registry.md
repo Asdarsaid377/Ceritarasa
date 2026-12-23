@@ -78,14 +78,14 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** ReaderShell
 - **Referensi desain:** canvas → `Beranda` (header); `DetailNovel` (varian detail)
 - **Pola kelas kunci:** `sticky top-0 min-h-15 py-2 pr-3`; biasa `bg-background pl-4` + nama `font-serif text-[22px] font-semibold text-primary truncate`, pil saldo `bg-surface-secondary`; detail (`/novel/*`) `bg-surface-secondary pl-1` + BackButton, pil saldo `bg-card`; pil `min-h-11 rounded-full pr-3.5 pl-2.5 text-sm font-semibold`
-- **Catatan:** client sejak feature 07 (`usePathname` memilih varian). `balanceLabel` null → pil menampilkan "Dompet". Lonceng notifikasi menyusul (feature 25, artboard `BerandaLonceng`)
+- **Catatan:** client sejak feature 07 (`usePathname` memilih varian). Tidak dirender di `/baca/*` (ruang baca punya header sendiri). `balanceLabel` null → pil menampilkan "Dompet". Lonceng notifikasi menyusul (feature 25, artboard `BerandaLonceng`)
 
 ### BottomNav
 - **Path:** components/reader/BottomNav.tsx
 - **Dipakai di:** ReaderShell
 - **Referensi desain:** canvas → `Beranda` (nav bawah)
 - **Pola kelas kunci:** `sticky bottom-0 border-t border-border bg-card`; item `min-h-16 text-xs font-semibold`, aktif `text-primary` + kapsul ikon `h-7 w-14 rounded-full bg-primary-soft`, tidak aktif `text-text-secondary`
-- **Catatan:** client (`usePathname`). Ikon lucide House, Search, Library, Wallet (strokeWidth 1.8, 22px). Padding bawah memakai `env(safe-area-inset-bottom)`
+- **Catatan:** client (`usePathname`). Tidak dirender di `/baca/*`. Ikon lucide House, Search, Library, Wallet (strokeWidth 1.8, 22px). Padding bawah memakai `env(safe-area-inset-bottom)`
 
 ### CoinIcon
 - **Path:** components/reader/CoinIcon.tsx
@@ -230,3 +230,30 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/novel/[slug]/page.tsx (fallback Suspense)
 - **Referensi desain:** tidak ada artboard khusus — pola kerangka canvas → `BerandaMemuat` dengan tata letak `DetailNovel`
 - **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`; hero sama dengan detail
+
+### ReadingRoom
+- **Path:** components/reader/ReadingRoom.tsx
+- **Dipakai di:** ReadingContent
+- **Referensi desain:** canvas → `BacaTerang`, `BacaKrem`, `BacaGelap`
+- **Pola kelas kunci:** root `relative flex flex-1 flex-col bg-reader-bg text-reader-fg` + `data-reader-theme` + kelas ukuran `[--reader-font-size:Npx]`; latar `fixed inset-0 bg-reader-bg` (menutup luar kolom di desktop); header `sticky top-0 z-10`, bilah progres `role="progressbar" h-0.75 bg-reader-line` isi `bg-reader-fg`; baris `min-h-15 border-b border-reader-line p-1`, judul `text-[15px] font-semibold truncate`, subjudul `text-[13px] leading-4.5 opacity-80`; tombol "Aa" `min-h-11 w-12 font-serif text-xl`
+- **Catatan:** client. Isi bab = children dari server. Teks bab dicari lewat ref (`[data-chapter-text]` di dalam root) karena halaman lama tetap di DOM. Posisi dipulihkan setelah `document.fonts.ready`; progress disimpan 1 detik setelah berhenti menggulir; event `chapter_view`/`unlock_prompt` sekali per bab, `chapter_finish` di ≥97%. Preferensi → cookie `kr_reading`
+
+### ReadingSettingsSheet
+- **Path:** components/reader/ReadingSettingsSheet.tsx
+- **Dipakai di:** ReadingRoom
+- **Referensi desain:** canvas → `BacaPengaturan` (+ state sheet di Baca*)
+- **Pola kelas kunci:** base-ui Dialog; backdrop `bg-foreground/55`; popup `fixed inset-x-0 bottom-0 mx-auto max-w-120 rounded-t-2xl bg-reader-sheet px-5 pt-2.5 gap-4.5 text-reader-sheet-fg` + `data-reader-theme`; pegangan `h-1 w-9 rounded-full bg-reader-sheet-edge`; pratinjau `min-h-29 rounded-lg bg-reader-bg px-4.5 py-4 ring-1 ring-reader-line ring-inset`; ukuran `grid-cols-[1fr_48px_1fr] gap-3` tombol outline `border-reader-sheet-edge font-serif`; tema `grid-cols-3 gap-3`, tombol `min-h-14 rounded-lg border-input` warna tetap per tema, terpilih `ring-2 ring-reader-cta ring-offset-2 ring-offset-reader-sheet`, `aria-pressed`
+- **Catatan:** client. Ekspor `FONT_SIZE_CLASS` (16–24px). Kalimat pratinjau = kalimat pertama bab yang dibuka (bukan teks tetap)
+
+### ReadingContent
+- **Path:** components/reader/ReadingContent.tsx
+- **Dipakai di:** app/(reader)/baca/[novelSlug]/[no]/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `BacaTerang` (terbaca), `BabTerkunci` (terkunci)
+- **Pola kelas kunci:** main `relative px-5.5 pt-7 pb-9`; article `data-chapter-text flex flex-col gap-[1em] font-serif text-(length:--reader-font-size) leading-[1.75]`, label bab `font-sans text-sm font-medium opacity-80`, h1 `font-serif text-[26px] leading-[34px]`; cuplikan `[mask-image:linear-gradient(to_bottom,black_25%,transparent_98%)]`; panel terkunci `rounded-xl p-5 ring-1 ring-reader-edge ring-inset`; disclaimer `border-t border-reader-line pt-5 text-[13px] opacity-80`; tombol bab = Link `cn(buttonVariants(...))` dengan `border-reader-edge text-reader-fg` / `bg-reader-fg text-reader-bg`
+- **Catatan:** isi hanya dari `getChapterForReader`. Tombol "Buka bab ini" `disabled` sampai feature 10. Nomor bab di URL harus bilangan bulat kanonik (`01`, `abc` → not found)
+
+### ReadingSkeleton
+- **Path:** components/reader/ReadingSkeleton.tsx
+- **Dipakai di:** app/(reader)/baca/[novelSlug]/[no]/page.tsx (fallback Suspense)
+- **Referensi desain:** tidak ada artboard khusus — pola kerangka `BerandaMemuat` dengan tata letak `BacaTerang`
+- **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`

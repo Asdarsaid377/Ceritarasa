@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,8 @@ type Props = {
 // Sinopsis dipotong 4 baris + "Baca selengkapnya". Tombol hanya muncul bila teks memang terpotong.
 // Referensi: canvas → DetailNovel (Sinopsis).
 export function SynopsisText({ text }: Props) {
+  // Id unik: halaman detail lain yang pernah dibuka tetap ada (tersembunyi) di DOM
+  const id = useId();
   const ref = useRef<HTMLParagraphElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
@@ -30,7 +32,7 @@ export function SynopsisText({ text }: Props) {
   return (
     <>
       <p
-        id="sinopsis"
+        id={id}
         ref={ref}
         className={cn("text-base leading-6 text-pretty whitespace-pre-line", !expanded && "line-clamp-4")}
       >
@@ -41,7 +43,7 @@ export function SynopsisText({ text }: Props) {
           variant="ghost"
           size="sm"
           aria-expanded={expanded}
-          aria-controls="sinopsis"
+          aria-controls={id}
           onClick={() => setExpanded((value) => !value)}
           className="-mb-2 -ml-3 self-start px-3"
         >

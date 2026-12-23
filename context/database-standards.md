@@ -117,7 +117,8 @@ Aturan:
 - Satu-satunya pintu isi bab: `lib/data/chapters.ts → getChapterForReader(readerId | null, novelSlug, no)`
 - Kembalian bertipe union: `{ locked: false, body }` atau `{ locked: true, excerpt, price }`. Saat terkunci, `body` **tidak di-select dari database** sama sekali
 - Bab `draft` dan novel `visible = false` tidak bisa diakses pembaca (owner bisa lewat pratinjau dashboard)
-- Cuplikan = 2 paragraf pertama (konstanta di `lib/data/chapters.ts`)
+- Cuplikan = 2 paragraf pertama (konstanta di `lib/data/chapters.ts`), **dipotong oleh PostgreSQL** (`regexp_split_to_array` + slice) — kolom `body` bab terkunci tidak pernah keluar dari database
+- `progress` hanya disimpan untuk bab yang bisa dibaca; event `chapter_view`/`chapter_finish` hanya untuk bab terbaca, `unlock_prompt` hanya untuk bab terkunci — divalidasi di server (`lib/data/chapters.ts`)
 
 ---
 

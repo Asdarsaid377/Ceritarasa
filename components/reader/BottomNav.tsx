@@ -26,6 +26,8 @@ function isActive(pathname: string, href: string): boolean {
 // Navigasi bawah aplikasi pembaca. Referensi: canvas → Beranda (nav sticky bawah).
 export function BottomNav() {
   const pathname = usePathname();
+  // Ruang baca layar penuh tanpa navigasi bawah
+  if (pathname.startsWith("/baca/")) return null;
 
   return (
     <nav

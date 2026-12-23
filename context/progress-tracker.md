@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 07 Detail Novel (diverifikasi user 2026-12-23)
-**Sedang dikerjakan:** 08 Ruang Baca & Gate Bab
-**Berikutnya:** 09 Dompet
+**Terakhir selesai:** 08 Ruang Baca & Gate Bab (diverifikasi user 2026-12-23)
+**Sedang dikerjakan:** 09 Dompet
+**Berikutnya:** 10 Buka Bab
 
 ---
 
@@ -27,7 +27,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 05 Beranda
 - [x] 06 Jelajah
 - [x] 07 Detail Novel
-- [ ] 08 Ruang Baca & Gate Bab
+- [x] 08 Ruang Baca & Gate Bab
 - [ ] 09 Dompet
 - [ ] 10 Buka Bab
 - [ ] 11 Rak Saya
@@ -106,6 +106,10 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (07) Tombol Simpan sudah fungsional (`actions/library.ts` + `lib/data/library.ts`, idempoten) karena tercantum di UI feature 07; halaman Rak Saya tetap feature 11.
 - 2026-12-23 — (07) `ReaderHeader` jadi client component: varian detail (`/novel/*`) menampilkan tombol Kembali (Navigation API → `router.back()` bila entri sebelumnya di aplikasi, selain itu ke Beranda).
 - 2026-12-23 — (07) Halaman not found masih bawaan Next (bahasa Inggris) — belum ada artboard; perlu dibuat bersama polishing (feature 21).
+- 2026-12-23 — (08) Preferensi bacaan (tema, ukuran huruf) disimpan di cookie `kr_reading` (`lib/reading-prefs.ts`, file baru), bukan localStorage seperti build-plan — server langsung merender tema terpilih sehingga tidak ada kilatan terang bagi pembaca tema Gelap. Isinya hanya preferensi tampilan.
+- 2026-12-23 — (08) Cuplikan bab terkunci dipotong di PostgreSQL (`regexp_split_to_array` + slice); progress hanya untuk bab terbaca; jenis event divalidasi server terhadap status bab. Tombol "Buka bab ini" nonaktif sampai feature 10.
+- 2026-12-23 — (08) Next 16 menyimpan halaman yang pernah dikunjungi di DOM (React `<Activity>`, tersembunyi): query DOM lewat ref, `useId` untuk id, latar ruang baca = lapisan `fixed` milik halaman (bukan `:has()` di layout). Dicatat di `library-docs.md`.
+- 2026-12-23 — (08) `getRupiahRate()` dipindah ke `lib/data/coins.ts` (dipakai detail & ruang baca).
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---

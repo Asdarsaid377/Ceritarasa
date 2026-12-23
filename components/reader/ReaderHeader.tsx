@@ -18,6 +18,8 @@ type Props = {
 export function ReaderHeader({ appName, balanceLabel }: Props) {
   const pathname = usePathname();
   const detail = pathname.startsWith("/novel/");
+  // Ruang baca punya header sendiri (ReadingRoom)
+  if (pathname.startsWith("/baca/")) return null;
 
   return (
     <header

@@ -58,6 +58,8 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
   - Dokumentasi resmi versi terpasang ada di `node_modules/next/dist/docs/` — rujuk ini sebelum memakai API (lihat `AGENTS.md`, file ini ditulis ulang otomatis oleh `next dev`)
   - Type global `LayoutProps<"/">` / `PageProps<"/route">` di-generate ke `.next/types` → `npm run typecheck` menjalankan `next typegen` dulu
   - Validasi Instant Navigation (dev) mencatat "Error: Route … Could not validate that a segment …" bila layout tidak merender `children` (mis. gerbang usia). Itu insight, bukan galat build; opt-out per segmen: `export const instant = false` (docs: `messages/instant-navigation-validation.md`)
+  - **Halaman yang pernah dikunjungi tetap di DOM (tersembunyi lewat React `<Activity>`)** saat navigasi client (Cache Components). Akibatnya: `document.querySelector` bisa menemukan elemen halaman lain → selalu cari di dalam ref milik komponen; `id` statis bisa ganda → pakai `useId()`; selector CSS `:has()` di layout ikut cocok dengan halaman tersembunyi; di Playwright pakai `:visible`. Efek di halaman tersembunyi dibersihkan (cleanup) dan dijalankan lagi saat kembali
+  - Segmen page di-remount saat search params berubah — state input yang harus bertahan taruh di layout (lihat Jelajah)
   - File proxy: `proxy.ts` (docs: `app/api-reference/file-conventions/proxy.md`); `middleware.ts` sudah lama
 
 ### Tailwind CSS (4.3.3)
@@ -104,3 +106,9 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 ### @types/node (^24)
 
 - **Gotcha:** dinaikkan dari `^20` bawaan scaffold karena Vitest 5 butuh ≥ 22. Node lokal 26; image produksi nanti memakai Node 24 LTS
+
+### @base-ui/react (1.10.0) — Dialog
+
+- **Dipakai untuk:** bottom sheet ruang baca (`ReadingSettingsSheet`), nanti sheet buka bab (feature 10)
+- **Pola standar di project ini:** `Dialog.Root open/onOpenChange` → `Dialog.Portal` → `Dialog.Backdrop` + `Dialog.Popup` (ditata sebagai sheet bawah: `fixed inset-x-0 bottom-0 max-w-120 rounded-t-2xl`), `Dialog.Title`, `Dialog.Close`. Animasi lewat `data-starting-style:` / `data-ending-style:`. Docs: `node_modules/@base-ui/react/docs/react/components/dialog.md`
+- **Gotcha:** popup di-portal ke `body` — atribut/variabel CSS dari pembungkus halaman (mis. `data-reader-theme`) tidak ikut; pasang ulang di `Dialog.Popup`. Komponen `Drawer` (geser untuk menutup) ada, tetapi lebih kompleks; belum dipakai

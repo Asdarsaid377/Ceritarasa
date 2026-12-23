@@ -85,6 +85,7 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   ├── session.ts                  → getReader(), requireReader(), requireAdmin()
 │   ├── data/                       → Query & business logic server-only per domain (chapters.ts, coins.ts, catalog.ts, stats.ts …)
 │   ├── pricing.ts                  → Hitung rupiah per bab, harga bundel, biaya sisa (fungsi murni)
+│   ├── reading-prefs.ts            → Preferensi ruang baca (tema, ukuran huruf) ↔ cookie `kr_reading`, dipakai server & client
 │   └── utils.ts
 ├── types/                          → Type bersama lintas domain (turunan dari schema Drizzle)
 ├── proxy.ts                        → Next.js 16+ (dulu middleware.ts): redirect cepat /dashboard tanpa sesi. Cek nama file sesuai versi terpasang

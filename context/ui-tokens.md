@@ -63,15 +63,17 @@ Utility: `scrollbar-none` (didefinisikan dengan `@utility` di globals.css) — b
 
 Font: `--font-sans` = **Plus Jakarta Sans** (UI, 400/500/600) dan `--font-serif` = **Literata** (naskah, judul novel & bab; 400/500/600 + miring 400, sumbu `opsz`). Keduanya dari `next/font/google` di `app/layout.tsx`. Class: `font-sans` (default), `font-serif`.
 
-### Token ruang baca (ditambahkan ke globals.css di feature 08)
+### Token ruang baca (ada di globals.css sejak feature 08)
 
 Tiga tema, masing-masing hanya dua warna; kontrol di halaman baca memakai dua warna itu juga. Sheet memakai `popover`, kecuali tema Gelap (ikut gelap).
 
-| Tema | `reader-bg` | `reader-fg` | Garis |
-| --- | --- | --- | --- |
-| Terang | `#fffdfc` | `#2b2226` | `#e4d8d8` |
-| Krem | `#f4e8d3` | `#3a2b20` | `#dccbaf` |
-| Gelap | `#1b1618` | `#cfc3c1` | `#3d3437` |
+| Tema (`data-reader-theme`) | `reader-bg` | `reader-fg` | `reader-line` (garis) | `reader-edge` (tepi kontrol) |
+| --- | --- | --- | --- | --- |
+| Terang (`light`) | `#fffdfc` | `#2b2226` | `#e4d8d8` | `#917d85` |
+| Krem (`sepia`) | `#f4e8d3` | `#3a2b20` | `#dccbaf` | `#8c7759` |
+| Gelap (`dark`) | `#1b1618` | `#cfc3c1` | `#3d3437` | `#85777a` |
+
+Cara pakai: pasang `data-reader-theme="light|sepia|dark"` pada pembungkus → kelas `bg-reader-bg`, `text-reader-fg`, `border-reader-line`, `ring-reader-edge` mengikuti tema. Sheet: `bg-reader-sheet`, `text-reader-sheet-fg`, `border-reader-sheet-edge`, CTA `bg-reader-cta` / `text-reader-cta-fg` (Terang/Krem = popover + primary; Gelap = `#282123` / `#dcd1cf` / tepi `#8f8184`, CTA terang di atas gelap). Warna tetap per tema untuk contoh tombol tema: `bg-reader-{light,sepia,dark}-bg` + `text-reader-{light,sepia,dark}-fg`. Overlay sheet: `bg-foreground/55`.
 
 ---
 
