@@ -57,6 +57,7 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 - **Gotcha:**
   - Dokumentasi resmi versi terpasang ada di `node_modules/next/dist/docs/` — rujuk ini sebelum memakai API (lihat `AGENTS.md`, file ini ditulis ulang otomatis oleh `next dev`)
   - Type global `LayoutProps<"/">` / `PageProps<"/route">` di-generate ke `.next/types` → `npm run typecheck` menjalankan `next typegen` dulu
+  - Validasi Instant Navigation (dev) mencatat "Error: Route … Could not validate that a segment …" bila layout tidak merender `children` (mis. gerbang usia). Itu insight, bukan galat build; opt-out per segmen: `export const instant = false` (docs: `messages/instant-navigation-validation.md`)
   - File proxy: `proxy.ts` (docs: `app/api-reference/file-conventions/proxy.md`); `middleware.ts` sudah lama
 
 ### Tailwind CSS (4.3.3)

@@ -6,10 +6,10 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 ## Status Saat Ini
 
-**Phase:** 1 — Foundation
-**Terakhir selesai:** 03 Auth Dasar & Sesi (login diverifikasi user di browser 2026-12-23; database uji PGlite)
-**Sedang dikerjakan:** 04 Shell Pembaca & Gerbang Usia
-**Berikutnya:** 05 Beranda
+**Phase:** 2 — Aplikasi Pembaca
+**Terakhir selesai:** 04 Shell Pembaca & Gerbang Usia (diverifikasi user 2026-12-23)
+**Sedang dikerjakan:** 05 Beranda
+**Berikutnya:** 06 Jelajah
 
 ---
 
@@ -23,7 +23,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 ### Phase 2 — Aplikasi Pembaca
 
-- [ ] 04 Shell Pembaca & Gerbang Usia
+- [x] 04 Shell Pembaca & Gerbang Usia
 - [ ] 05 Beranda
 - [ ] 06 Jelajah
 - [ ] 07 Detail Novel
@@ -88,6 +88,11 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (03) `lib/data/settings.ts` (`getAppSettings`) dibuat lebih awal dari rencana (feature 04) — wordmark login wajib dari settings, bukan teks mati. Dibaca per request via `connection()` agar `next build` tidak butuh database.
 - 2026-12-23 — (03) Halaman `/dashboard` sementara hanya teks "Dashboard — masuk sebagai <email>" tanpa referensi desain — placeholder verifikasi akses, diganti di feature 13.
 - 2026-12-23 — (03) Seed mengisi `novels.author_id` dengan id owner.
+- 2026-12-23 — (04) Gerbang usia diputuskan di server (`ReaderShell`): selama usia belum dikonfirmasi, `children` route pembaca tidak dirender sama sekali. Konfirmasi = `authClient.signIn.anonymous()` dari browser (hanya bila belum ada sesi; owner yang sudah login tidak dibuatkan sesi anonim) lalu Server Action `confirmAgeAction()` mengisi `age_confirmed_at` sekali.
+- 2026-12-23 — (04) Settings gagal dimuat → reader menampilkan layar gangguan, bukan konten tanpa gerbang (gagal tertutup). `age_gate_enabled = false` → shell tanpa sesi, saldo "0 koin".
+- 2026-12-23 — (04) `getBalance` (`lib/data/coins.ts`) dibuat sekarang untuk pil saldo header; fungsi koin lain tetap di feature 09–10. `formatCoins()` di `lib/utils.ts`.
+- 2026-12-23 — (04) Link nav Jelajah/Rak/Dompet masih 404 sampai feature 06/09/11 — tidak dibuat halaman placeholder (di luar scope).
+- 2026-12-23 — (04) Dev server mencatat insight Next 16.5 "Could not validate that a segment … has instant navigation" untuk route pembaca: saat validasi tanpa sesi, gerbang menggantikan halaman. Disengaja (keamanan konten); bisa dibungkam dengan `export const instant = false` di `app/(reader)/layout.tsx` bila mengganggu — belum dipakai.
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---
