@@ -5,7 +5,18 @@ import { connection } from "next/server";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { banners, genres, novels, shelves } from "@/db/schema";
+import {
+  banners,
+  chapters,
+  coinPackages,
+  genres,
+  libraryItems,
+  novels,
+  progress,
+  shelves,
+  unlocks,
+} from "@/db/schema";
+import { rupiahPerCoinRange, type RupiahRange } from "@/lib/pricing";
 
 // Data minimal untuk kartu novel di rak/grid — tanpa sinopsis atau isi bab
 export type NovelCardData = {
@@ -158,5 +169,106 @@ export async function searchNovels(filters: ExploreFilters): Promise<ExploreResu
   } catch (error) {
     console.error("[data/catalog.searchNovels]", error);
     return { success: false, error: "Jelajah gagal dimuat" };
+  }
+}
+
+export type ChapterListItem = {
+  id: string;
+  no: number;
+  title: string;
+  price: number;
+  // Sudah dibuka pembaca ini (ada baris `unlocks`)
+  unlocked: boolean;
+};
+
+export type NovelDetail = NovelCardData & {
+  synopsis: string;
+  tags: string[];
+  wordCount: number;
+  genreName: string | null;
+  // Hanya bab `published`, urut nomor. Tanpa isi bab.
+  chapters: ChapterListItem[];
+  // Bab terakhir yang dibaca (dari `progress`), bila masih terbit
+  lastReadChapterId: string | null;
+  saved: boolean;
+  // Rupiah per koin dari paket aktif; null bila tidak ada paket aktif
+  rupiahRate: RupiahRange | null;
+};
+
+type NovelDetailResult =
+  | { success: true; data: NovelDetail | null }
+  | { success: false; error: string };
+
+// Halaman detail: novel tampil berdasarkan slug + daftar bab terbit + status per pembaca
+// (bab yang sudah dibuka, terakhir dibaca, tersimpan). `data: null` = tidak ada / disembunyikan.
+// Isi bab tidak pernah di-select di sini — isi bab hanya lewat gate di lib/data/chapters.ts.
+export async function getNovelDetail(slug: string, readerId: string | null): Promise<NovelDetailResult> {
+  await connection();
+  try {
+    const [novel] = await db
+      .select({
+        ...novelCardColumns,
+        synopsis: novels.synopsis,
+        tags: novels.tags,
+        wordCount: novels.wordCount,
+        genreName: genres.name,
+      })
+      .from(novels)
+      .leftJoin(genres, eq(novels.genreId, genres.id))
+      .where(and(eq(novels.slug, slug), eq(novels.visible, true)))
+      .limit(1);
+    if (!novel) return { success: true, data: null };
+
+    const publishedOfNovel = and(eq(chapters.novelId, novel.id), eq(chapters.state, "published"));
+    const [chapterRows, packageRows, unlockedRows, progressRows, savedRows] = await Promise.all([
+      db
+        .select({ id: chapters.id, no: chapters.no, title: chapters.title, price: chapters.price })
+        .from(chapters)
+        .where(publishedOfNovel)
+        .orderBy(asc(chapters.no)),
+      db
+        .select({ coins: coinPackages.coins, bonus: coinPackages.bonus, priceIdr: coinPackages.priceIdr })
+        .from(coinPackages)
+        .where(eq(coinPackages.active, true)),
+      readerId
+        ? db
+            .select({ chapterId: unlocks.chapterId })
+            .from(unlocks)
+            .innerJoin(chapters, eq(unlocks.chapterId, chapters.id))
+            .where(and(eq(unlocks.readerId, readerId), eq(chapters.novelId, novel.id)))
+        : Promise.resolve([]),
+      readerId
+        ? db
+            .select({ chapterId: progress.chapterId })
+            .from(progress)
+            .where(and(eq(progress.readerId, readerId), eq(progress.novelId, novel.id)))
+            .limit(1)
+        : Promise.resolve([]),
+      readerId
+        ? db
+            .select({ novelId: libraryItems.novelId })
+            .from(libraryItems)
+            .where(and(eq(libraryItems.readerId, readerId), eq(libraryItems.novelId, novel.id)))
+            .limit(1)
+        : Promise.resolve([]),
+    ]);
+
+    const unlockedIds = new Set(unlockedRows.map((row) => row.chapterId));
+    const chapterList = chapterRows.map((chapter) => ({ ...chapter, unlocked: unlockedIds.has(chapter.id) }));
+    const lastReadId = progressRows[0]?.chapterId ?? null;
+
+    return {
+      success: true,
+      data: {
+        ...novel,
+        chapters: chapterList,
+        lastReadChapterId: chapterList.some((chapter) => chapter.id === lastReadId) ? lastReadId : null,
+        saved: savedRows.length > 0,
+        rupiahRate: rupiahPerCoinRange(packageRows),
+      },
+    };
+  } catch (error) {
+    console.error("[data/catalog.getNovelDetail]", error);
+    return { success: false, error: "Novel gagal dimuat" };
   }
 }

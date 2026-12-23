@@ -101,6 +101,8 @@
   /* Bayangan sampul novel (sistem desain → Kartu novel), diturunkan dari warna foreground */
   --shadow-cover: 0 1px 2px color-mix(in srgb, var(--foreground) 16%, transparent),
     0 6px 14px color-mix(in srgb, var(--foreground) 10%, transparent);
+  /* Sampul besar di halaman detail novel */
+  --shadow-cover-hero: 0 0 18px color-mix(in srgb, var(--foreground) 18%, transparent);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

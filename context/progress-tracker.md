@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 06 Jelajah (diverifikasi user 2026-12-23)
-**Sedang dikerjakan:** 07 Detail Novel
-**Berikutnya:** 08 Ruang Baca & Gate Bab
+**Terakhir selesai:** 07 Detail Novel (diverifikasi user 2026-12-23)
+**Sedang dikerjakan:** 08 Ruang Baca & Gate Bab
+**Berikutnya:** 09 Dompet
 
 ---
 
@@ -26,7 +26,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 04 Shell Pembaca & Gerbang Usia
 - [x] 05 Beranda
 - [x] 06 Jelajah
-- [ ] 07 Detail Novel
+- [x] 07 Detail Novel
 - [ ] 08 Ruang Baca & Gate Bab
 - [ ] 09 Dompet
 - [ ] 10 Buka Bab
@@ -101,6 +101,11 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (06) Kotak cari tinggal di `app/(reader)/jelajah/layout.tsx` (file baru, di luar daftar architecture) — segmen page di-remount setiap search params berubah sehingga input di page kehilangan fokus saat mengetik. Pencarian langsung (jeda 300ms, `router.replace`); tanpa JS tetap form GET.
 - 2026-12-23 — (06) "Hapus pencarian" hanya menghapus kata kunci (genre dipertahankan), beda dari prototipe yang ikut mereset genre — sesuai label tombol. Contoh tag di teks empty state ("kontrak atau kapal") diganti teks umum agar tidak basi saat katalog berubah.
 - 2026-12-23 — (06) Link bergaya tombol memakai `cn(buttonVariants(...), "hover:bg-accent")` — tanpa `cn()` kelas border bertabrakan, dan `enabled:hover` tidak berlaku untuk `<a>`.
+- 2026-12-23 — (07) Rupiah per koin = `price_idr / (coins + bonus)` dari paket aktif (koin bonus ikut diterima pembaca); tampilan "≈" dibulatkan ke 3 angka penting — cocok dengan semua angka desain (2.983 → 2.980, 11.933 → 11.900). Tanpa paket aktif → rupiah tidak ditampilkan.
+- 2026-12-23 — (07) Bundel di detail hanya tampil bila ≥2 bab terkunci dan `bundle_discount_percent` > 0. Tombol "Buka N bab sekaligus" ditunda ke feature 10 (butuh transaksi buka bab).
+- 2026-12-23 — (07) Tombol Simpan sudah fungsional (`actions/library.ts` + `lib/data/library.ts`, idempoten) karena tercantum di UI feature 07; halaman Rak Saya tetap feature 11.
+- 2026-12-23 — (07) `ReaderHeader` jadi client component: varian detail (`/novel/*`) menampilkan tombol Kembali (Navigation API → `router.back()` bila entri sebelumnya di aplikasi, selain itu ke Beranda).
+- 2026-12-23 — (07) Halaman not found masih bawaan Next (bahasa Inggris) — belum ada artboard; perlu dibuat bersama polishing (feature 21).
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---

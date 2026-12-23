@@ -1,6 +1,11 @@
-import Link from "next/link";
+"use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { BackButton } from "@/components/reader/BackButton";
 import { CoinIcon } from "@/components/reader/CoinIcon";
+import { cn } from "@/lib/utils";
 
 type Props = {
   appName: string;
@@ -8,20 +13,36 @@ type Props = {
   balanceLabel: string | null;
 };
 
-// Header aplikasi pembaca. Referensi: canvas → Beranda (header sticky).
+// Header aplikasi pembaca. Referensi: canvas → Beranda (header sticky); DetailNovel (varian detail:
+// tombol Kembali menggantikan nama aplikasi, latar surface-secondary menyatu dengan area sampul).
 export function ReaderHeader({ appName, balanceLabel }: Props) {
+  const pathname = usePathname();
+  const detail = pathname.startsWith("/novel/");
+
   return (
-    <header className="sticky top-0 z-10 flex min-h-15 items-center justify-between gap-3 bg-background py-2 pr-3 pl-4">
-      <Link
-        href="/"
-        className="min-w-0 truncate rounded-sm font-serif text-[22px] leading-[30px] font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {appName}
-      </Link>
+    <header
+      className={cn(
+        "sticky top-0 z-10 flex min-h-15 items-center justify-between gap-3 py-2 pr-3",
+        detail ? "bg-surface-secondary pl-1" : "bg-background pl-4",
+      )}
+    >
+      {detail ? (
+        <BackButton />
+      ) : (
+        <Link
+          href="/"
+          className="min-w-0 truncate rounded-sm font-serif text-[22px] leading-[30px] font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {appName}
+        </Link>
+      )}
       <Link
         href="/dompet"
         aria-label={balanceLabel ? `Saldo ${balanceLabel}, buka Dompet` : "Buka Dompet"}
-        className="inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full bg-surface-secondary pr-3.5 pl-2.5 text-sm leading-5 font-semibold whitespace-nowrap text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={cn(
+          "inline-flex min-h-11 flex-none items-center gap-1.5 rounded-full pr-3.5 pl-2.5 text-sm leading-5 font-semibold whitespace-nowrap text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          detail ? "bg-card" : "bg-surface-secondary",
+        )}
       >
         <CoinIcon className="size-5 flex-none" />
         {balanceLabel ?? "Dompet"}

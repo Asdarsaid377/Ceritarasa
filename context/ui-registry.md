@@ -76,9 +76,9 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 ### ReaderHeader
 - **Path:** components/reader/ReaderHeader.tsx
 - **Dipakai di:** ReaderShell
-- **Referensi desain:** canvas → `Beranda` (header)
-- **Pola kelas kunci:** `sticky top-0 min-h-15 bg-background py-2 pr-3 pl-4`; nama `font-serif text-[22px] font-semibold text-primary truncate`; pil saldo `min-h-11 rounded-full bg-surface-secondary pr-3.5 pl-2.5 text-sm font-semibold`
-- **Catatan:** `balanceLabel` null → pil menampilkan "Dompet". Lonceng notifikasi menyusul (feature 25, artboard `BerandaLonceng`)
+- **Referensi desain:** canvas → `Beranda` (header); `DetailNovel` (varian detail)
+- **Pola kelas kunci:** `sticky top-0 min-h-15 py-2 pr-3`; biasa `bg-background pl-4` + nama `font-serif text-[22px] font-semibold text-primary truncate`, pil saldo `bg-surface-secondary`; detail (`/novel/*`) `bg-surface-secondary pl-1` + BackButton, pil saldo `bg-card`; pil `min-h-11 rounded-full pr-3.5 pl-2.5 text-sm font-semibold`
+- **Catatan:** client sejak feature 07 (`usePathname` memilih varian). `balanceLabel` null → pil menampilkan "Dompet". Lonceng notifikasi menyusul (feature 25, artboard `BerandaLonceng`)
 
 ### BottomNav
 - **Path:** components/reader/BottomNav.tsx
@@ -96,24 +96,24 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### AgeBadge
 - **Path:** components/reader/AgeBadge.tsx
-- **Dipakai di:** NovelCard, BannerCarousel (`cover`), NovelListItem (`outline`); detail novel menyusul feature 07
+- **Dipakai di:** NovelCard, BannerCarousel (`cover`), NovelListItem, NovelDetailContent (`outline`)
 - **Referensi desain:** canvas → `Main`, bagian "Badge" → Usia
 - **Pola kelas kunci:** `h-6 rounded-sm px-2 text-xs font-semibold`; `cover` = `bg-foreground text-background ring-1 ring-background/55`; `outline` = `border border-input text-foreground`
 - **Catatan:** desain memakai teks `#FFFFFF`; diganti token `background` (#fbf7f6) agar tidak ada hex di component
 
 ### StatusBadge
 - **Path:** components/reader/StatusBadge.tsx
-- **Dipakai di:** NovelCard, NovelListItem
+- **Dipakai di:** NovelCard, NovelListItem, NovelDetailContent
 - **Referensi desain:** canvas → `Main`, bagian "Badge" → Status; `Beranda` (kartu)
 - **Pola kelas kunci:** `h-6 rounded-sm px-2 text-xs font-semibold`; ongoing "Berlanjut" `bg-info-soft text-info`, completed "Tamat" `bg-success-soft text-success`, coming_soon "Segera terbit" `bg-warning-soft text-warning`
 - **Catatan:** label dari enum `novels.status`; pakai juga di Jelajah/Detail
 
 ### NovelCover
 - **Path:** components/reader/NovelCover.tsx
-- **Dipakai di:** NovelCard, BannerCarousel, NovelListItem
+- **Dipakai di:** NovelCard, BannerCarousel, NovelListItem, NovelDetailContent
 - **Referensi desain:** canvas → `Beranda` (sampul kartu & banner)
-- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` 140px p-3 text-lg, `banner` 104px p-2.5 text-sm, `thumb` 76px p-2 text-xs)
-- **Catatan:** `coverPath` → `next/image` `/api/files/<path>` (`unoptimized`, route-nya feature 14). Judul pengganti `aria-hidden` — nama aksesibel dari judul kartu
+- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` 140px p-3 text-lg, `banner` 104px p-2.5 text-sm, `thumb` 76px p-2 text-xs, `hero` 172px p-4 text-xl)
+- **Catatan:** `coverPath` → `next/image` `/api/files/<path>` (`unoptimized`, route-nya feature 14). Judul pengganti `aria-hidden` — nama aksesibel dari judul kartu. Prop `label` (detail) → `role="img"` + `aria-label` / `alt`
 
 ### NovelCard
 - **Path:** components/reader/NovelCard.tsx
@@ -138,7 +138,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### ReloadButton
 - **Path:** components/reader/ReloadButton.tsx
-- **Dipakai di:** HomeContent, ExploreContent (galat)
+- **Dipakai di:** HomeContent, ExploreContent, NovelDetailContent (galat)
 - **Referensi desain:** canvas → `BerandaKosong`
 - **Pola kelas kunci:** `Button variant="outline"`
 - **Catatan:** client, `router.refresh()` (muat ulang data server tanpa reload penuh)
@@ -182,3 +182,51 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/jelajah/page.tsx (fallback Suspense)
 - **Referensi desain:** tidak ada artboard khusus — pola kerangka canvas → `BerandaMemuat` dengan ukuran chip & kartu daftar Jelajah
 - **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`; chip `h-11 rounded-full`; kartu `rounded-xl border border-border bg-card p-3` dengan sampul `h-28.5 w-19`
+
+### BackButton
+- **Path:** components/reader/BackButton.tsx
+- **Dipakai di:** ReaderHeader (varian detail)
+- **Referensi desain:** canvas → `DetailNovel` (header)
+- **Pola kelas kunci:** Link `flex size-11 items-center justify-center rounded-lg`, ikon lucide ArrowLeft `size-5.5` strokeWidth 1.8
+- **Catatan:** client. Entri history sebelumnya di aplikasi (Navigation API) → `router.back()`; selain itu Link ke `/`
+
+### SynopsisText
+- **Path:** components/reader/SynopsisText.tsx
+- **Dipakai di:** NovelDetailContent
+- **Referensi desain:** canvas → `DetailNovel` (Sinopsis)
+- **Pola kelas kunci:** `p` `line-clamp-4 whitespace-pre-line`; tombol `Button variant="ghost" size="sm" -mb-2 -ml-3 self-start px-3`, `aria-expanded` + `aria-controls`
+- **Catatan:** client. Tombol hanya muncul bila teks terpotong (diukur ulang dengan ResizeObserver)
+
+### SaveButton
+- **Path:** components/reader/SaveButton.tsx
+- **Dipakai di:** NovelDetailContent
+- **Referensi desain:** canvas → `DetailNovel` (compact, outline), `DetailSegera` (primary, lebar penuh)
+- **Pola kelas kunci:** `Button` outline `flex-none px-4` / default `w-full`; ikon lucide Bookmark `size-5`, terisi saat tersimpan; `aria-pressed`, `aria-busy`; galat `p role="alert" basis-full text-sm text-destructive`
+- **Catatan:** client. `setNovelSavedAction` (actions/library.ts); tanpa sesi (gerbang mati) → `signIn.anonymous()` dulu
+
+### CostSummary
+- **Path:** components/reader/CostSummary.tsx
+- **Dipakai di:** NovelDetailContent
+- **Referensi desain:** canvas → `DetailNovel`, `DetailLanjut` (section "Biaya sisa cerita")
+- **Pola kelas kunci:** `section aria-label="Biaya sisa cerita"` `flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4`; baris bundel `border-t border-border pt-3.5`, badge `bg-success-soft text-success` "Hemat N%"; rupiah `text-sm text-text-secondary`
+- **Catatan:** angka dari `lib/pricing.ts`. Tidak tampil bila 0 bab terkunci; bundel hanya bila ≥2 bab dan diskon > 0; rupiah hanya bila ada paket aktif. Tombol "Buka N bab sekaligus" menyusul feature 10
+
+### ChapterList
+- **Path:** components/reader/ChapterList.tsx
+- **Dipakai di:** NovelDetailContent
+- **Referensi desain:** canvas → `DetailNovel`, `DetailLanjut` (Daftar bab)
+- **Pola kelas kunci:** `ol border-b border-border`, `li border-t`; Link `flex min-h-17 items-center gap-3 py-3`; nomor `w-5 font-serif text-lg font-semibold text-muted-foreground`; judul `leading-5.5 font-medium`; keterangan `text-sm text-text-secondary` ("Terakhir dibaca" `font-semibold text-primary`); badge `h-6 gap-1 rounded-sm px-2 text-xs font-semibold` + ikon `size-3.5`: Gratis `bg-success-soft text-success` (BookOpen), Terbuka `bg-primary-soft text-primary` (Check), Terkunci `bg-muted text-text-secondary` (Lock)
+- **Catatan:** Link ke `/baca/<slug>/<no>` (route feature 08)
+
+### NovelDetailContent
+- **Path:** components/reader/NovelDetailContent.tsx
+- **Dipakai di:** app/(reader)/novel/[slug]/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `DetailNovel`, `DetailLanjut`, `DetailSegera`
+- **Pola kelas kunci:** hero `flex justify-center border-b-8 border-secondary bg-surface-secondary px-4 pt-2`, sampul `w-43 rounded-b-none shadow-cover-hero`; main `flex flex-col gap-8 px-4 pt-6 pb-8`; h1 `font-serif text-[26px] leading-[34px] font-semibold text-balance`; meta `text-sm text-text-secondary`; tombol Baca = Link `cn(buttonVariants(), "flex-1 hover:bg-primary-hover")`; tag `li h-7 rounded-sm bg-muted px-2 text-[13px] font-medium text-text-secondary`; tanpa bab `rounded-xl bg-surface-secondary px-6 py-7` + ikon BookOpen `size-8 text-primary`
+- **Catatan:** novel tidak ada/tersembunyi → `notFound()`. Komentar menyusul feature 12
+
+### NovelDetailSkeleton
+- **Path:** components/reader/NovelDetailSkeleton.tsx
+- **Dipakai di:** app/(reader)/novel/[slug]/page.tsx (fallback Suspense)
+- **Referensi desain:** tidak ada artboard khusus — pola kerangka canvas → `BerandaMemuat` dengan tata letak `DetailNovel`
+- **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`; hero sama dengan detail
