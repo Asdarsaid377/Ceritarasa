@@ -298,3 +298,17 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Referensi desain:** canvas → `BabTerbuka`
 - **Pola kelas kunci:** `role=status mb-6 flex items-center gap-2.5 rounded-lg px-3.5 py-3 text-sm ring-1 ring-reader-line ring-inset animate-in fade-in-20 duration-500`, ikon Check `size-5`, judul `strong font-semibold`
 - **Catatan:** state kabar disimpan di ReadingRoom (bertahan saat `router.refresh()` mengganti isi bab dari terkunci ke terbaca)
+
+### LibraryContent
+- **Path:** components/reader/LibraryContent.tsx
+- **Dipakai di:** app/(reader)/rak/page.tsx (dalam Suspense; h1 "Rak saya" `px-4 pb-4 font-serif text-[26px] leading-[34px] font-semibold` di page)
+- **Referensi desain:** canvas → `Rak`, `RakKosong`
+- **Pola kelas kunci:** daftar `ul flex flex-col gap-3 px-4`; kosong `flex flex-1 flex-col items-center justify-center gap-2 px-7 py-10 text-center`, ikon Library `size-11 text-primary` stroke 1.6, h2 `text-xl font-semibold`, CTA Link "Jelajahi cerita" → `/jelajah`
+- **Catatan:** data `getLibrary()` (`lib/data/library.ts`)
+
+### LibraryItem
+- **Path:** components/reader/LibraryItem.tsx
+- **Dipakai di:** LibraryContent
+- **Referensi desain:** canvas → `Rak`
+- **Pola kelas kunci:** `li flex gap-4 rounded-xl border border-border bg-card p-3.5`; sampul Link `w-22` + `NovelCover size="shelf"` + AgeBadge `absolute right-1.5 bottom-1.5`; judul `font-serif text-base leading-5.5 font-semibold`; keterangan `text-sm text-text-secondary`; progres `role=progressbar h-1 rounded-full bg-secondary` isi `bg-primary`, label `text-[13px] leading-4.5`; tombol Link `buttonVariants({ size: "sm" }) w-full` terisi/garis
+- **Catatan:** tanpa bab terbit → StatusBadge (bila `coming_soon`) + "Bab pertama sedang disiapkan.", tanpa tombol. Belum ada progress → "Belum mulai dibaca" + "Mulai baca" ke bab terbit pertama

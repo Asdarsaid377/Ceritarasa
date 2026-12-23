@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 10 Buka Bab (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 11 Rak Saya
-**Berikutnya:** 12 Komentar
+**Terakhir selesai:** 11 Rak Saya (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 12 Komentar
+**Berikutnya:** 13 Layout Dashboard & Ringkasan
 
 ---
 
@@ -30,7 +30,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 08 Ruang Baca & Gate Bab
 - [x] 09 Dompet
 - [x] 10 Buka Bab
-- [ ] 11 Rak Saya
+- [x] 11 Rak Saya
 - [ ] 12 Komentar
 
 ### Phase 3 — Dashboard Pengelolaan
@@ -130,3 +130,4 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (10) "Semua bab sisa" = semua bab berbayar terbit yang belum dibuka (termasuk sebelum bab yang sedang dibaca), sama dengan ringkasan di Detail. Satu aturan `bundleOffer` dipakai UI dan transaksi.
 - 2026-12-23 — (10) Tombol "Buka N bab sekaligus" di Detail membuka sheet yang sama dengan satu pilihan bundel (tanpa artboard khusus, diturunkan dari `BukaBab`); setelah berhasil pembaca tetap di Detail dengan kabar sukses.
 - 2026-12-23 — (10) Uji dua permintaan paralel berjalan di PGlite (satu koneksi) — wajib diulang di PostgreSQL sungguhan (Docker) sebelum rilis tertutup.
+- 2026-12-23 — (11) Urutan Rak: yang terakhir dibaca/disimpan lebih dulu (`coalesce(progress.updated_at, library_items.created_at)`); tombol terisi hanya untuk novel teratas yang sedang dibaca, sisanya garis (sesuai artboard). "N dari M bab" = urutan bab terakhir di antara bab terbit.
