@@ -8,12 +8,12 @@ import {
   BANNER_TEXT_MAX,
   SHELF_NOVELS_MAX,
   SHELF_TITLE_MAX,
-  moveItem,
   saveBanner,
   saveShelf,
   setVisibility,
   type HomeWriteError,
 } from "@/lib/data/home";
+import { moveItem } from "@/lib/data/ordering";
 import { requireAdmin } from "@/lib/session";
 
 // Kelola isi Beranda (banner & rak). Semua action wajib requireAdmin(); Beranda langsung diperbarui.

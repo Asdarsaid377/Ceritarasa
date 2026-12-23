@@ -399,14 +399,14 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### SidePanel · PanelHeader · PanelFooter
 - **Path:** components/dashboard/SidePanel.tsx
-- **Dipakai di:** BannerManager, ShelfManager (NovelManager memakai pola yang sama secara langsung)
-- **Referensi desain:** canvas → `DashBannerForm` (560px), `DashRakForm` / `DashNovelForm` (600px)
-- **Pola kelas kunci:** Dialog base-ui `fixed inset-y-0 right-0 w-full max-w-140` (`wide` → `max-w-150`) `bg-popover`, geser `translate-x-full`; kepala `border-b py-3.5 pr-3.5 pl-6` + tutup `size-11`; kaki `border-t px-6 py-3.5` error `role=alert` + Batal/Simpan `size="sm" dash:min-h-9`
+- **Dipakai di:** BannerManager, ShelfManager, PackageManager (NovelManager memakai pola yang sama secara langsung)
+- **Referensi desain:** canvas → `DashPaketForm` (520px), `DashBannerForm` (560px), `DashRakForm` / `DashNovelForm` (600px)
+- **Pola kelas kunci:** Dialog base-ui `fixed inset-y-0 right-0 w-full max-w-140` (`width="narrow"` → `max-w-130`, `"wide"` → `max-w-150`) `bg-popover`, geser `translate-x-full`; kepala `border-b py-3.5 pr-3.5 pl-6` + tutup `size-11`; kaki `border-t px-6 py-3.5` error `role=alert` + Batal/Simpan `size="sm" dash:min-h-9`
 - **Catatan:** client. Isi form = `<form>` anak langsung Popup (`flex h-full flex-col`), body `overflow-y-auto px-6 py-5 gap-4.5`
 
 ### OrderButtons
 - **Path:** components/dashboard/OrderButtons.tsx
-- **Dipakai di:** BannerManager, ShelfManager (tabel & isi rak)
+- **Dipakai di:** BannerManager, ShelfManager (tabel & isi rak), GenreManager, PackageManager
 - **Referensi desain:** canvas → `DashBanner` kolom Urutan, `DashRakForm`
 - **Pola kelas kunci:** nomor `w-5 tabular-nums` + tombol `size-9 rounded-lg hover:bg-accent disabled:opacity-40`, ikon ArrowUp/ArrowDown `size-4.5`
 - **Catatan:** label aksesibel "Naikkan/Turunkan <label>"; ujung daftar → tombol nonaktif
@@ -417,4 +417,11 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Referensi desain:** canvas → `DashBanner`, `DashBannerForm`, `DashBannerKosong`, `DashRakBeranda`, `DashRakForm`, `DashRakKosong`
 - **Pola kelas kunci:** tabel seperti NovelManager (`min-w-225` / `min-w-190`); judul+ajakan di `th scope=row`; pratinjau banner `rounded-lg bg-surface-secondary p-5` berisi `bannerCardClass(0)` `w-86.5 max-w-full`; penghitung `n/60`; isi rak `ol` dalam `rounded-lg border` baris `border-t py-2 pr-2 pl-3` sampul `mini` w-7 + judul `font-semibold` + meta "Genre · Status" `text-[13px] text-text-secondary`; kosong `min-h-105` ikon `size-11 text-primary`
 - **Catatan:** switch tampil optimistis; naik/turun lewat `moveHomeItemAction` (nonaktif selama berjalan). Data `lib/data/home.ts`, action `actions/home.ts`
+
+### GenreManager · PackageManager · CatalogContentAdmin
+- **Path:** components/dashboard/GenreManager.tsx, PackageManager.tsx (client), CatalogContentAdmin.tsx (server: `GenresContent`, `PackagesContent`)
+- **Dipakai di:** app/dashboard/(panel)/genre/page.tsx, app/dashboard/(panel)/paket-koin/page.tsx
+- **Referensi desain:** canvas → `DashGenre` (+ kosong di artboard yang sama), `DashPaket`, `DashPaketForm`, `DashPaketKosong`
+- **Pola kelas kunci:** genre: wadah `max-w-215`, kartu tambah `rounded-xl border bg-card px-5 py-4` input `compactField flex-1` + tombol `size="sm"`, tabel `min-w-155`, ubah langsung di baris (input `aria-label="Nama genre"`, Batal/Simpan `size="xs"`), error `text-[13px] text-destructive role=alert`. Paket: tabel `min-w-250`, label badge `h-6 rounded-sm px-2 text-xs` `bg-success-soft text-success` (termurah aktif) / `bg-primary-soft text-primary`, "Tanpa label" `text-text-secondary`; form panel `width="narrow"`, grid 2 kolom koin/bonus, harga dengan awalan "Rp" `pl-9`, ringkasan `grid-cols-3 rounded-lg bg-surface-secondary px-4 py-3.5 aria-live`
+- **Catatan:** Enter menambah/menyimpan genre, Escape membatalkan ubah. Isian angka hanya digit; harga tampil "89.000". Switch aktif optimistis. `LoadError` diekspor dari HomeContentAdmin
 

@@ -134,41 +134,14 @@ export async function saveShelf(id: string | null, input: ShelfInput): Promise<W
   }
 }
 
-type Orderable = typeof banners | typeof shelves;
+type Toggleable = typeof banners | typeof shelves;
 
-export async function setVisibility(table: Orderable, id: string, visible: boolean): Promise<WriteResult> {
+export async function setVisibility(table: Toggleable, id: string, visible: boolean): Promise<WriteResult> {
   try {
     const rows = await db.update(table).set({ visible }).where(eq(table.id, id)).returning({ id: table.id });
     return rows.length === 1 ? { success: true } : { success: false, error: "NOT_FOUND" };
   } catch (error) {
     console.error("[data/home.setVisibility]", error);
-    return { success: false, error: "UNKNOWN" };
-  }
-}
-
-// Naik/turun satu posisi. Urutan seluruh daftar ditulis ulang 0..n-1 dalam satu transaksi
-// (baris dikunci), sehingga nilai `sort` ganda/berlubang dari data lama ikut rapi.
-export async function moveItem(table: Orderable, id: string, direction: "up" | "down"): Promise<WriteResult> {
-  try {
-    return await db.transaction(async (tx) => {
-      const rows = await tx
-        .select({ id: table.id })
-        .from(table)
-        .orderBy(asc(table.sort), asc(table.createdAt))
-        .for("update");
-      const index = rows.findIndex((row) => row.id === id);
-      if (index === -1) return { success: false, error: "NOT_FOUND" } as const;
-      const target = direction === "up" ? index - 1 : index + 1;
-      if (target < 0 || target >= rows.length) return { success: true } as const;
-      const order = rows.map((row) => row.id);
-      [order[index], order[target]] = [order[target], order[index]];
-      for (const [sort, rowId] of order.entries()) {
-        await tx.update(table).set({ sort }).where(eq(table.id, rowId));
-      }
-      return { success: true } as const;
-    });
-  } catch (error) {
-    console.error("[data/home.moveItem]", error);
     return { success: false, error: "UNKNOWN" };
   }
 }

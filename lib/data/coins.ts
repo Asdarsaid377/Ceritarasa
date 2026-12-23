@@ -88,19 +88,26 @@ export async function getActivePackages(): Promise<CoinPackage[]> {
 }
 
 // Halaman Dompet. readerId null (gerbang dimatikan, belum ada sesi) → saldo 0, riwayat kosong.
+// Harga bab berbayar terbit yang paling sering dipakai ("1 bab = N koin" di Dompet, "Cukup untuk N bab" di form paket).
+// Harga bab bisa berbeda per bab — tidak ada satu harga global. null = belum ada bab berbayar.
+export async function typicalChapterPrice(): Promise<number | null> {
+  const [row] = await db
+    .select({ price: chapters.price, total: count() })
+    .from(chapters)
+    .innerJoin(novels, eq(chapters.novelId, novels.id))
+    .where(and(gt(chapters.price, 0), eq(chapters.state, "published"), eq(novels.visible, true)))
+    .groupBy(chapters.price)
+    .orderBy(desc(count()), asc(chapters.price))
+    .limit(1);
+  return row?.price ?? null;
+}
+
 export async function getWallet(readerId: string | null): Promise<WalletResult> {
   await connection();
   try {
-    const [packages, typicalRows, balanceResult, history, bonusClaimedToday] = await Promise.all([
+    const [packages, typicalPrice, balanceResult, history, bonusClaimedToday] = await Promise.all([
       getActivePackages(),
-      db
-        .select({ price: chapters.price, total: count() })
-        .from(chapters)
-        .innerJoin(novels, eq(chapters.novelId, novels.id))
-        .where(and(gt(chapters.price, 0), eq(chapters.state, "published"), eq(novels.visible, true)))
-        .groupBy(chapters.price)
-        .orderBy(desc(count()), asc(chapters.price))
-        .limit(1),
+      typicalChapterPrice(),
       readerId ? getBalance(readerId) : Promise.resolve({ success: true as const, data: 0 }),
       readerId
         ? db
@@ -136,7 +143,7 @@ export async function getWallet(readerId: string | null): Promise<WalletResult> 
         packages,
         history,
         bonusClaimedToday,
-        typicalChapterPrice: typicalRows[0]?.price ?? null,
+        typicalChapterPrice: typicalPrice,
         rupiahRate: rupiahPerCoinRange(packages),
       },
     };
@@ -314,3 +321,65 @@ export async function unlockChapters(
     return { success: false, error: "FAILED" };
   }
 }
+
+// ─── Dashboard: paket koin (feature 17). Pemanggil wajib sudah lolos requireAdmin(). ─────────────────
+
+export const PACKAGE_COINS_MAX = 100_000;
+export const PACKAGE_PRICE_MAX = 100_000_000;
+export const PACKAGE_LABEL_MAX = 16;
+
+export type AdminPackage = CoinPackage & { active: boolean };
+
+export async function getAdminPackages(): Promise<
+  { success: true; data: { packages: AdminPackage[]; typicalPrice: number | null } } | { success: false; error: string }
+> {
+  await connection();
+  try {
+    const [rows, typicalPrice] = await Promise.all([
+      db
+        .select({
+          id: coinPackages.id,
+          coins: coinPackages.coins,
+          bonus: coinPackages.bonus,
+          priceIdr: coinPackages.priceIdr,
+          label: coinPackages.label,
+          active: coinPackages.active,
+        })
+        .from(coinPackages)
+        .orderBy(asc(coinPackages.sort), asc(coinPackages.createdAt)),
+      typicalChapterPrice(),
+    ]);
+    return { success: true, data: { packages: rows, typicalPrice } };
+  } catch (error) {
+    console.error("[data/coins.getAdminPackages]", error);
+    return { success: false, error: "Daftar paket gagal dimuat" };
+  }
+}
+
+export type PackageInput = { coins: number; bonus: number; priceIdr: number; label: string | null; active: boolean };
+
+// Paket baru masuk urutan terakhir. Mengubah paket tidak menyentuh ledger: pembelian lama tetap tercatat apa adanya.
+export async function savePackage(id: string | null, input: PackageInput): Promise<{ success: true } | { success: false; error: "NOT_FOUND" | "UNKNOWN" }> {
+  try {
+    if (id === null) {
+      await db.insert(coinPackages).values({ ...input, sort: sql`(select coalesce(max(${coinPackages.sort}), -1) + 1 from ${coinPackages})` });
+      return { success: true };
+    }
+    const rows = await db.update(coinPackages).set(input).where(eq(coinPackages.id, id)).returning({ id: coinPackages.id });
+    return rows.length === 1 ? { success: true } : { success: false, error: "NOT_FOUND" };
+  } catch (error) {
+    console.error("[data/coins.savePackage]", error);
+    return { success: false, error: "UNKNOWN" };
+  }
+}
+
+export async function setPackageActive(id: string, active: boolean): Promise<boolean> {
+  try {
+    const rows = await db.update(coinPackages).set({ active }).where(eq(coinPackages.id, id)).returning({ id: coinPackages.id });
+    return rows.length === 1;
+  } catch (error) {
+    console.error("[data/coins.setPackageActive]", error);
+    return false;
+  }
+}
+

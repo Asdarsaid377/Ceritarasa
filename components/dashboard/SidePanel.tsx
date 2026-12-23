@@ -7,16 +7,18 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Panel kanan dashboard untuk form tambah/ubah (desain: DashBannerForm 560px, DashRakForm 600px).
+const WIDTHS = { narrow: "max-w-130", default: "max-w-140", wide: "max-w-150" } as const;
+
+// Panel kanan dashboard untuk form tambah/ubah (desain: DashPaketForm 520px, DashBannerForm 560px, DashRakForm 600px).
 export function SidePanel({
   open,
   onClose,
-  wide = false,
+  width = "default",
   children,
 }: {
   open: boolean;
   onClose: () => void;
-  wide?: boolean;
+  width?: keyof typeof WIDTHS;
   children: ReactNode;
 }) {
   return (
@@ -26,7 +28,7 @@ export function SidePanel({
         <Dialog.Popup
           className={cn(
             "fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-popover text-sm leading-5 text-popover-foreground outline-none transition-transform duration-200 ease-out data-ending-style:translate-x-full data-starting-style:translate-x-full motion-reduce:transition-none",
-            wide ? "max-w-150" : "max-w-140",
+            WIDTHS[width],
           )}
         >
           {children}

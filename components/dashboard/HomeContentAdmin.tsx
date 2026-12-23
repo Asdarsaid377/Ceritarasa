@@ -3,7 +3,7 @@ import { ShelfManager } from "@/components/dashboard/ShelfManager";
 import { BANNER_TEXT_MAX, SHELF_NOVELS_MAX, SHELF_TITLE_MAX, getAdminBanners, getAdminShelves } from "@/lib/data/home";
 import { requireAdmin } from "@/lib/session";
 
-function LoadError({ title, text }: { title: string; text: string }) {
+export function LoadError({ title, text }: { title: string; text: string }) {
   return (
     <>
       <h1 className="text-2xl leading-8 font-semibold">{title}</h1>

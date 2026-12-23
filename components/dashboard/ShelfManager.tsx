@@ -139,7 +139,7 @@ export function ShelfManager({ shelves, novels, limits }: Props) {
         </div>
       )}
 
-      <SidePanel open={target !== null} onClose={() => setTarget(null)} wide>
+      <SidePanel open={target !== null} onClose={() => setTarget(null)} width="wide">
         <ShelfForm key={formShelf?.id ?? "new"} shelf={formShelf} novels={novels} limits={limits} onDone={() => setTarget(null)} />
       </SidePanel>
     </>

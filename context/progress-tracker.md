@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 3 — Dashboard Pengelolaan
-**Terakhir selesai:** 16 Banner & Rak Beranda (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 17 Genre & Paket Koin
-**Berikutnya:** 18 Pembaca & Transaksi
+**Terakhir selesai:** 17 Genre & Paket Koin (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 18 Pembaca & Transaksi
+**Berikutnya:** 19 Komentar (moderasi)
 
 ---
 
@@ -39,7 +39,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 14 Novel
 - [x] 15 Bab
 - [x] 16 Banner & Rak Beranda
-- [ ] 17 Genre & Paket Koin
+- [x] 17 Genre & Paket Koin
 - [ ] 18 Pembaca & Transaksi
 - [ ] 19 Komentar (Moderasi)
 - [ ] 20 Pengaturan
@@ -144,5 +144,7 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (15) Jumlah kata dihitung di PostgreSQL (`regexp_split_to_array(body, '\s+')`, potongan kosong dibuang) — sama dengan `countWords()` di `lib/utils.ts` untuk penghitung editor. `novels.word_count` = jumlah kata bab terbit, dihitung ulang di transaksi yang sama setiap bab disimpan/dihapus (baris novel dikunci). `splitParagraphs()` dipindah ke `lib/utils.ts` (ruang baca & pratinjau editor memakai yang sama). `pgErrorCode()` dipindah ke `db/index.ts`.
 - 2026-12-23 — (16) Urutan banner/rak: tombol naik/turun langsung tersimpan; seluruh daftar ditulis ulang `sort = 0..n-1` dalam satu transaksi (baris dikunci) sehingga `sort` ganda/berlubang ikut rapi. Item baru masuk urutan terakhir. Tanpa hapus banner/rak (artboard tidak punya; "disembunyikan tetap tersimpan").
 - 2026-12-23 — (16) Isi rak (`shelves.novel_ids`, tanpa FK): server menolak id novel yang tidak ada dan duplikat; maks 30 novel per rak. Novel tersembunyi boleh dipilih (ditandai "Tersembunyi"/"(tersembunyi)") tetapi tidak tampil di Beranda. Pratinjau form banner memakai `BannerCardContent` dari `BannerCarousel` (tampilan sama persis dengan Beranda).
+- 2026-12-23 — (17) Genre: tambah & ganti nama saja (artboard tidak punya hapus; `novels.genre_id` ON DELETE SET NULL). Nama kembar ditolak tanpa beda huruf besar/kecil — dicek langsung saat mengetik (client) dan ulang di server (+ unique index). Maks 40 karakter. `moveItem()` dipindah ke `lib/data/ordering.ts` (dipakai banner, rak, genre, paket).
+- 2026-12-23 — (17) Paket koin: tanpa hapus (nonaktifkan saja — artboard tidak punya hapus). Batas: koin 1–100.000, bonus 0–100.000, harga Rp1–Rp100.000.000, label ≤16 (kosong → null). Warna label hijau = paket aktif termurah per koin (sama dengan Dompet). "Cukup untuk N bab" di form memakai `typicalChapterPrice()` (harga bab berbayar terbit paling sering, diekstrak dari `getWallet`), bukan angka 25 dari mock. Action paket di `actions/packages.ts` (admin), terpisah dari `actions/coins.ts` (pembaca).
 - 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.
