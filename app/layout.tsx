@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Literata, Plus_Jakarta_Sans } from "next/font/google";
+
+import { getAppIdentity } from "@/lib/data/settings";
 
 import "./globals.css";
 
@@ -17,9 +19,22 @@ const fontSerif = Literata({
   axes: ["opsz"],
 });
 
-// Judul sementara — feature 04/21 mengganti dengan nama aplikasi dari tabel settings
-export const metadata: Metadata = {
-  title: "Kisahrasa",
+// Judul tab & deskripsi dari Pengaturan (nama aplikasi, slogan) — tidak ada nama aplikasi yang ditulis mati.
+// Halaman memberi judul sendiri ("Banner") → "Banner · <nama aplikasi>".
+export async function generateMetadata(): Promise<Metadata> {
+  const identity = await getAppIdentity();
+  if (!identity) return {};
+  return {
+    title: { default: identity.appName, template: `%s · ${identity.appName}` },
+    description: identity.tagline || undefined,
+    applicationName: identity.appName,
+    appleWebApp: { capable: true, title: identity.appName, statusBarStyle: "default" },
+  };
+}
+
+// Warna bilah browser/PWA = token --primary (context/ui-tokens.md)
+export const viewport: Viewport = {
+  themeColor: "#7b2d4b",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

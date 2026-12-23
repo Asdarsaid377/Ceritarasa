@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
-import { saveAppSettings } from "@/lib/data/settings";
+import { SETTINGS_CACHE_TAG, saveAppSettings } from "@/lib/data/settings";
 import { requireAdmin } from "@/lib/session";
 import { SETTINGS_LIMITS, appSettingsSchema, type AppSettings } from "@/lib/settings";
 
@@ -32,6 +32,7 @@ export async function saveSettingsAction(input: AppSettings): Promise<ActionResu
     return { success: false, error: (typeof key === "string" ? MESSAGES[key] : undefined) ?? "Isian tidak valid." };
   }
   if (!(await saveAppSettings(parsed.data))) return { success: false, error: "Pengaturan gagal disimpan. Coba lagi." };
+  updateTag(SETTINGS_CACHE_TAG);
   revalidatePath("/", "layout");
   return { success: true };
 }

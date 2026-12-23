@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { LibraryContent } from "@/components/reader/LibraryContent";
@@ -11,6 +12,10 @@ function LibrarySkeleton() {
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Rak",
+};
 
 // Rak saya: novel yang disimpan pembaca. Referensi: canvas → Rak, RakKosong.
 export default function LibraryPage() {

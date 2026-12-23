@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { CommentsContent } from "@/components/reader/CommentsContent";
@@ -12,6 +13,10 @@ function CommentsSkeleton() {
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Komentar",
+};
 
 // Komentar novel. Referensi: canvas → Komentar, KomentarMenunggu.
 export default function CommentsPage({ params }: PageProps<"/novel/[slug]/komentar">) {

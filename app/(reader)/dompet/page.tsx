@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { WalletContent } from "@/components/reader/WalletContent";
@@ -12,6 +13,10 @@ function WalletSkeleton() {
     </div>
   );
 }
+
+export const metadata: Metadata = {
+  title: "Dompet",
+};
 
 // Dompet. Referensi: canvas → Dompet, DompetDiambil, DompetKosong.
 export default function WalletPage() {

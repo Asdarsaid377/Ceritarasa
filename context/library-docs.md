@@ -64,6 +64,8 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
   - File proxy: `proxy.ts` (docs: `app/api-reference/file-conventions/proxy.md`); `middleware.ts` sudah lama
   - `fs` dengan path dinamis (UPLOAD_DIR) memicu peringatan build "Dynamic filesystem access causes tracing of the whole project" → beri komentar `/*turbopackIgnore: true*/` pada argumen path (lihat `lib/storage.ts`)
   - Route handler: tipe konteks global `RouteContext<"/api/files/[...path]">` (dari typegen), `params` berupa Promise
+  - `generateMetadata` di root layout + `app/manifest.ts` membaca DB lewat fungsi `"use cache"` (`getAppIdentity` di `lib/data/settings.ts`, `cacheTag("settings")` + `cacheLife`) — tanpa cache, metadata bisa memblokir prerender (docs: `api-reference/functions/generate-metadata.md` bagian *With Cache Components*). Simpan dari Server Action → `updateTag(tag)` (hanya boleh di Server Action); perubahan lewat SQL langsung tidak menyegarkan cache sampai `cacheLife` habis. `cacheLife` boleh dipanggil per cabang (hanya satu yang jalan)
+  - `revalidatePath` tidak cukup untuk data `"use cache"` ber-tag — panggil `updateTag` juga
 
 ### Tailwind CSS (4.3.3)
 

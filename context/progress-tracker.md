@@ -6,9 +6,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 ## Status Saat Ini
 
-**Phase:** 3 — Dashboard Pengelolaan
+**Phase:** 4 — Penyelesaian Prototipe
 **Terakhir selesai:** 20 Pengaturan (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 21 PWA & Polishing
+**Sedang dikerjakan:** 21 PWA & Polishing — sebagian: manifest, judul tab & theme color dari Pengaturan, audit teks mati selesai (E2E 2026-12-23). **Menunggu:** desain/izin untuk ikon aplikasi (192/512 px, syarat "Tambahkan ke layar utama") dan halaman 404/galat; uji di HP nyata oleh user
 **Berikutnya:** 22 Login Google & WhatsApp OTP (butuh kredensial eksternal)
 
 ---
@@ -151,5 +151,7 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (18) Transaksi hanya baca. Saringan tipe lewat `?tipe=isi-koin|bonus-paket|bonus-harian|buka-bab|koreksi` (link, bukan state). Kolom waktu "Waktu (WIB)" — artboard menulis WITA, tetapi seluruh app memakai Asia/Jakarta (bonus harian, riwayat); konsisten WIB. Referensi dirangkai dari data ledger (bab/novel, bundel dari `note`, paket asal bonus lewat ref topup yang sama, order simulasi disingkat 8 karakter).
 - 2026-12-23 — (19) Moderasi: Setujui (→ `approved`), Sembunyikan (→ `hidden`), Hapus (DELETE permanen + dialog konfirmasi; komentar bukan catatan uang). Status bisa bolak-balik (tampil ↔ disembunyikan); tombol yang sama dengan status sekarang tidak ditampilkan. Tab = link `?tab=semua` (default Menunggu), terbaru dulu, 50 per muat. Waktu relatif dihitung di server lalu dikirim sebagai teks (hindari selisih hidrasi).
 - 2026-12-23 — (20) Pengaturan disimpan semua sekaligus (upsert per kunci dalam satu transaksi) setelah divalidasi `appSettingsSchema`; teks di-trim di server. Batas dipindah ke `SETTINGS_LIMITS` di `lib/settings.ts` (dipakai form & zod). Keterangan "butuh N hari untuk membuka satu bab" dan contoh diskon memakai `typicalChapterPrice()` (bukan 25 dari mock); diskon 0% = bundel tidak ditawarkan. Toast "Tersimpan…" tetap sampai ditutup atau isian diubah (sesuai artboard). Token baru `--shadow-toast`.
+- 2026-12-23 — (21) Judul tab = `<judul halaman> · <nama aplikasi>` (template di root `generateMetadata`), deskripsi = slogan; nama & slogan dibaca lewat `getAppIdentity()` (`"use cache"`, tag `settings`, profil `minutes`) yang juga dipakai `app/manifest.ts`. `saveSettingsAction` memanggil `updateTag("settings")`. Judul statis ditambah ke Jelajah, Rak, Dompet, Komentar; detail novel & ruang baca sengaja tetap nama aplikasi (judul novel 18+ tidak muncul di tab sebelum gerbang). `theme_color`/`background_color` manifest & `viewport.themeColor` = nilai token `--primary`/`--background` (manifest tidak bisa membaca CSS var). Audit: tidak ada harga/promosi/nama aplikasi yang ditulis mati di komponen.
+- 2026-12-23 — (21) Ikon PWA dan halaman 404/galat belum dibuat: tidak ada artboard (aturan referensi desain). Tanpa ikon 192/512 px browser belum menawarkan pemasangan; manifest sudah siap menerima `icons`.
 - 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.
