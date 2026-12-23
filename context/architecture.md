@@ -63,12 +63,12 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   │   ├── rak/page.tsx
 │   │   ├── dompet/page.tsx
 │   │   └── masuk/page.tsx
-│   ├── dashboard/                  → Dashboard owner (sidebar), semua route requireAdmin()
-│   │   ├── layout.tsx
-│   │   ├── page.tsx                → Ringkasan
-│   │   ├── login/page.tsx
-│   │   ├── novel/ · bab/ · banner/ · rak/ · genre/ · paket-koin/
-│   │   ├── pembaca/ · transaksi/ · komentar/ · pengaturan/
+│   ├── dashboard/                  → Dashboard owner, semua route requireAdmin()
+│   │   ├── login/page.tsx          → di luar route group: tanpa sidebar
+│   │   └── (panel)/                → route group: layout.tsx (requireAdmin + sidebar/drawer DashboardShell)
+│   │       ├── page.tsx            → Ringkasan
+│   │       ├── novel/ · novel/[id]/bab/ · banner/ · rak/ · genre/ · paket-koin/
+│   │       └── pembaca/ · transaksi/ · komentar/ · pengaturan/
 │   └── api/
 │       ├── auth/[...all]/route.ts  → Handler Better Auth
 │       ├── files/[...path]/route.ts → Sajikan file upload dari UPLOAD_DIR

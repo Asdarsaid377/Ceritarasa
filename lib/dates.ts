@@ -34,3 +34,51 @@ export function formatRelativeTime(date: Date, now: Date = new Date()): string {
   if (elapsed < 365 * DAY) return `${Math.floor(elapsed / (30 * DAY))} bulan lalu`;
   return `${Math.floor(elapsed / (365 * DAY))} tahun lalu`;
 }
+
+export type DateRangeKey = "7" | "30" | "kustom";
+
+// Rentang hari kalender Asia/Jakarta untuk laporan dashboard. `from`/`to` inklusif (YYYY-MM-DD);
+// `start` inklusif dan `end` eksklusif (awal hari setelah `to`) untuk query `created_at`.
+export type DateRange = { key: DateRangeKey; from: string; to: string; start: Date; end: Date };
+
+const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+function isDateKey(value: string | undefined): value is string {
+  if (!value || !DATE_KEY.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+// Geser tanggal kalender N hari (tanpa terpengaruh zona waktu mesin)
+export function addDays(key: string, days: number): string {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// Awal hari (00:00 WIB) sebuah tanggal kalender
+export function jakartaDayStart(key: string): Date {
+  return new Date(`${key}T00:00:00+07:00`);
+}
+
+// Dari search params Ringkasan: ?rentang=7|30|kustom&dari=&sampai=. Nilai tidak sah → 30 hari terakhir.
+export function resolveDateRange(
+  params: { rentang?: string; dari?: string; sampai?: string },
+  now: Date = new Date(),
+): DateRange {
+  const today = jakartaDateKey(now);
+  const make = (key: DateRangeKey, from: string, to: string): DateRange => ({
+    key,
+    from,
+    to,
+    start: jakartaDayStart(from),
+    end: jakartaDayStart(addDays(to, 1)),
+  });
+  if (params.rentang === "7") return make("7", addDays(today, -6), today);
+  if (params.rentang === "kustom") {
+    const from = isDateKey(params.dari) ? params.dari : addDays(today, -29);
+    const to = isDateKey(params.sampai) ? params.sampai : today;
+    return from <= to ? make("kustom", from, to) : make("kustom", to, from);
+  }
+  return make("30", addDays(today, -29), today);
+}

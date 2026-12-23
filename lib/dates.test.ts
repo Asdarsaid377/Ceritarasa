@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRelativeDay, formatRelativeTime, jakartaDateKey } from "@/lib/dates";
+import { addDays, formatRelativeDay, formatRelativeTime, jakartaDateKey, resolveDateRange } from "@/lib/dates";
 
 describe("jakartaDateKey", () => {
   it("pergantian hari mengikuti WIB (UTC+7), bukan UTC", () => {
@@ -39,5 +39,35 @@ describe("formatRelativeTime", () => {
     expect(formatRelativeTime(ago(65 * DAY), now)).toBe("2 bulan lalu");
     expect(formatRelativeTime(ago(400 * DAY), now)).toBe("1 tahun lalu");
     expect(formatRelativeTime(new Date(now.getTime() + MIN), now)).toBe("Baru saja");
+  });
+});
+
+describe("resolveDateRange", () => {
+  // 23 Des 2026 pukul 01.00 WIB = 22 Des 18.00 UTC → "hari ini" tetap 23 Des
+  const now = new Date("2026-12-22T18:00:00Z");
+
+  it("7 hari = hari ini + 6 hari sebelumnya, batas WIB", () => {
+    const range = resolveDateRange({ rentang: "7" }, now);
+    expect([range.key, range.from, range.to]).toEqual(["7", "2026-12-17", "2026-12-23"]);
+    expect(range.start.toISOString()).toBe("2026-12-16T17:00:00.000Z");
+    expect(range.end.toISOString()).toBe("2026-12-23T17:00:00.000Z");
+  });
+
+  it("default & nilai tidak dikenal → 30 hari", () => {
+    expect(resolveDateRange({}, now).from).toBe("2026-11-24");
+    expect(resolveDateRange({ rentang: "x" }, now).key).toBe("30");
+  });
+
+  it("kustom: inklusif, ditukar bila terbalik, tanggal tidak sah diganti default", () => {
+    const range = resolveDateRange({ rentang: "kustom", dari: "2026-12-15", sampai: "2026-12-01" }, now);
+    expect([range.from, range.to]).toEqual(["2026-12-01", "2026-12-15"]);
+    expect(range.end.toISOString()).toBe("2026-12-15T17:00:00.000Z");
+    const invalid = resolveDateRange({ rentang: "kustom", dari: "2026-02-30", sampai: "abc" }, now);
+    expect([invalid.from, invalid.to]).toEqual(["2026-11-24", "2026-12-23"]);
+  });
+
+  it("addDays melewati bulan & tahun", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
   });
 });

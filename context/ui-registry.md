@@ -333,3 +333,31 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Referensi desain:** canvas → `Komentar`, `KomentarMenunggu`, `DetailNovel`
 - **Pola kelas kunci:** `ul flex flex-col gap-6` (preview `gap-5`); avatar inisial `size-10 rounded-full bg-secondary text-sm font-semibold text-secondary-foreground`; nama `strong font-semibold` + waktu (`text-text-secondary`, preview `text-muted-foreground`); isi `text-[15px] leading-[23px] whitespace-pre-line wrap-anywhere`; menunggu: badge `bg-warning-soft text-warning` + Clock "Menunggu persetujuan" + "Hanya kamu yang bisa melihatnya." `text-[13px]`
 - **Catatan:** waktu relatif dari `formatRelativeTime` (`lib/dates.ts`). Komentar milik sendiri yang menunggu tampil paling atas dengan "(kamu)"
+
+### DashboardShell
+- **Path:** components/dashboard/DashboardShell.tsx
+- **Dipakai di:** app/dashboard/(panel)/layout.tsx
+- **Referensi desain:** canvas → `DashRingkasan` (sidebar), `DashRingkasanHP` (bilah atas), `DashDrawerHP`
+- **Pola kelas kunci:** root `flex min-h-dvh bg-background text-sm leading-5`; sidebar `hidden w-64 dash:block` isi `sticky top-0 h-dvh border-r border-border bg-card px-3 pt-5 pb-4`; merek `font-serif text-[22px] leading-7 font-semibold text-primary` + "Dashboard" `text-[13px] text-text-secondary`; menu `min-h-10 (drawer min-h-11) rounded-lg px-3 py-2 gap-3`, aktif `bg-primary-soft font-semibold text-primary` + `aria-current`, biasa `font-medium hover:bg-accent`; badge komentar `h-5 rounded-sm bg-primary px-2 text-xs text-primary-foreground`; kaki `border-t pt-3.5` nama owner + tombol Keluar `min-h-9 px-2.5`; bilah HP `min-h-15 border-b bg-card dash:hidden` + tombol menu `size-11`; drawer base-ui Dialog `fixed inset-y-0 left-0 w-72 max-w-[84%]` geser dari kiri, backdrop `bg-foreground/50`
+- **Catatan:** client. Nama aplikasi dari settings, nama owner dari sesi, jumlah komentar menunggu dari `countPendingComments()`. Keluar = `authClient.signOut()` → `/dashboard/login`
+
+### SummaryContent
+- **Path:** components/dashboard/SummaryContent.tsx
+- **Dipakai di:** app/dashboard/(panel)/page.tsx (dalam Suspense, fallback `SummarySkeleton`)
+- **Referensi desain:** canvas → `DashRingkasan`, `DashRingkasanHP`
+- **Pola kelas kunci:** main halaman `gap-6 px-4 pt-5 pb-8 dash:px-10 dash:pt-8 dash:pb-12`, h1 `text-2xl leading-8 font-semibold`; kartu `grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-4`, kartu `rounded-xl border bg-card py-4.5 pr-4 pl-4.5`, angka `text-[21px] leading-[30px] dash:text-[28px] dash:leading-9 font-semibold tabular-nums`; section funnel `rounded-xl border bg-card px-4 pt-5 pb-3 dash:px-6 gap-5`, h2 `text-lg leading-[26px]`; kosong: ikon ChartNoAxesColumn `size-10 text-primary` + Link outline
+- **Catatan:** server; `requireAdmin()`; data `lib/data/stats.ts`
+
+### ChapterFunnel
+- **Path:** components/dashboard/ChapterFunnel.tsx
+- **Dipakai di:** SummaryContent
+- **Referensi desain:** canvas → `DashRingkasan` (tabel), `DashRingkasanHP` (daftar)
+- **Pola kelas kunci:** sorotan `flex-[1_1_240px] rounded-lg px-4 py-3.5` (`bg-success-soft text-success` membayar, `bg-warning-soft text-warning` berhenti); tabel `hidden dash:block` `min-w-215 border-separate border-spacing-0`, th kolom `text-[13px] text-text-secondary pb-2.5 pr-6`, sel `py-3.5 pr-6 align-top`; batang `mt-1.5 h-1.5 rounded-full bg-secondary` isi `bg-input` / `bg-primary` (dibuka) / `bg-warning` (berhenti); baris sorotan tebal; daftar HP `dash:hidden` `li border-t py-4 gap-2.5`
+- **Catatan:** server. Persen layar buka & lanjut dari "melihat", dibuka dari "layar buka"; lebar batang dibatasi 100%
+
+### RangeFilter · NovelSelect · SummarySkeleton
+- **Path:** components/dashboard/RangeFilter.tsx, NovelSelect.tsx, SummarySkeleton.tsx
+- **Dipakai di:** halaman Ringkasan
+- **Referensi desain:** canvas → `DashRingkasan`, `DashRingkasanMemuat`
+- **Pola kelas kunci:** grup segmen `rounded-lg border border-input bg-card p-0.5 gap-0.5`, tombol `min-h-11 dash:min-h-9 rounded-[7px] px-3.5 font-semibold`, aktif `bg-primary-soft text-primary` + `aria-pressed`; field ringkas `compactField` (ekspor RangeFilter) `h-12 dash:h-10 rounded-lg border-input bg-card px-3`; kerangka `animate-pulse rounded-sm bg-secondary`
+- **Catatan:** client (filter & select) — mengubah search params lewat `router.replace` tanpa scroll; parameter lain dipertahankan

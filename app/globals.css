@@ -112,6 +112,11 @@
   --reader-sheet-muted: var(--reader-dark-sheet-muted);
 }
 
+/* Breakpoint dashboard: ≥ 901px sidebar tetap; ≤ 900px sidebar menjadi drawer (ui-rules.md → Dashboard) */
+@theme {
+  --breakpoint-dash: 56.3125rem;
+}
+
 @theme inline {
   /* Plus Jakarta Sans untuk UI, Literata untuk naskah & judul novel/bab (variabel dari next/font di app/layout.tsx) */
   --font-sans: var(--font-sans);

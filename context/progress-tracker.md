@@ -6,10 +6,10 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 ## Status Saat Ini
 
-**Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 12 Komentar (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 13 Layout Dashboard & Ringkasan
-**Berikutnya:** 14 Novel
+**Phase:** 3 — Dashboard Pengelolaan
+**Terakhir selesai:** 13 Layout Dashboard & Ringkasan (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 14 Novel
+**Berikutnya:** 15 Bab
 
 ---
 
@@ -35,7 +35,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 ### Phase 3 — Dashboard Pengelolaan
 
-- [ ] 13 Layout Dashboard & Ringkasan
+- [x] 13 Layout Dashboard & Ringkasan
 - [ ] 14 Novel
 - [ ] 15 Bab
 - [ ] 16 Banner & Rak Beranda
@@ -133,3 +133,6 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (11) Urutan Rak: yang terakhir dibaca/disimpan lebih dulu (`coalesce(progress.updated_at, library_items.created_at)`); tombol terisi hanya untuk novel teratas yang sedang dibaca, sisanya garis (sesuai artboard). "N dari M bab" = urutan bab terakhir di antara bab terbit.
 - 2026-12-23 — (12) Desain meminta "Nama yang ditampilkan" per komentar → kolom baru `comments.author_name` (migration 0004), bukan `user.name` — sesi anonim tidak punya nama, dan nama yang disetujui owner tidak boleh berubah diam-diam. Form mengisi ulang nama terakhir pembaca.
 - 2026-12-23 — (12) Komentar di halaman tersendiri `/novel/[slug]/komentar` (artboard `Komentar`) tanpa header & nav aplikasi; detail novel menampilkan jumlah + 2 komentar disetujui terbaru + "Tulis komentar". Teks kosong "Belum ada komentar. Jadilah yang pertama." tanpa artboard khusus.
+- 2026-12-23 — (13) Halaman dashboard di route group `app/dashboard/(panel)/` (layout: `requireAdmin()` + sidebar) agar `/dashboard/login` tetap tanpa sidebar; tiap halaman tetap memanggil `requireAdmin()`.
+- 2026-12-23 — (13) Funnel: "Pembaca melihat" = pembaca berbeda dengan `chapter_view` ATAU `unlock_prompt` (pembaca bab terkunci juga membuka halamannya — sesuai angka desain, layar buka ≤ melihat); "Lanjut" = melihat bab ini dan bab terbit berikutnya; semua dalam rentang tanggal WIB. "Dibuka" bisa > 100% dari layar buka karena bundel membuka bab tanpa layar buka (catatan kaki desain). Pengisian = rupiah baris topup (prototipe: simulasi).
+- 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.
