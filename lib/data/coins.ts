@@ -1,6 +1,7 @@
 import "server-only";
 
 import { and, asc, count, desc, eq, gt, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -380,6 +381,119 @@ export async function setPackageActive(id: string, active: boolean): Promise<boo
   } catch (error) {
     console.error("[data/coins.setPackageActive]", error);
     return false;
+  }
+}
+
+// ─── Dashboard: koreksi saldo & daftar transaksi (feature 18). Pemanggil wajib sudah lolos requireAdmin(). ─
+
+export const ADJUSTMENT_MAX = 99_999;
+export const ADJUSTMENT_REASON_MAX = 200;
+export const TRANSACTIONS_PAGE = 50;
+export const TRANSACTIONS_MAX = 1000;
+
+export type AdjustError = "NOT_FOUND" | "NEGATIVE_BALANCE" | "UNKNOWN";
+
+// Koreksi saldo = baris ledger `adjustment` baru (positif/negatif) dengan alasan; ledger tidak pernah diubah.
+// Baris pembaca dikunci seperti buka bab, jadi saldo yang dicek tetap benar saat ada transaksi lain.
+// `requestId` (dibuat sekali per dialog) jadi ref unik: kirim ulang yang sama tidak mencatat dua kali.
+export async function adjustBalance(
+  readerId: string,
+  coins: number,
+  reason: string,
+  requestId: string,
+): Promise<{ success: true; data: { balance: number } } | { success: false; error: AdjustError }> {
+  try {
+    return await db.transaction(async (tx) => {
+      const [readerRow] = await tx
+        .select({ id: user.id })
+        .from(user)
+        .where(and(eq(user.id, readerId), eq(user.role, "reader")))
+        .for("update");
+      if (!readerRow) return { success: false, error: "NOT_FOUND" } as const;
+      const ref = `adj:${requestId}`;
+      const [already] = await tx
+        .select({ id: coinLedger.id })
+        .from(coinLedger)
+        .where(and(eq(coinLedger.readerId, readerId), eq(coinLedger.type, "adjustment"), eq(coinLedger.ref, ref)))
+        .limit(1);
+      const [row] = await tx
+        .select({ total: sql<number>`coalesce(sum(${coinLedger.coins}), 0)::int` })
+        .from(coinLedger)
+        .where(eq(coinLedger.readerId, readerId));
+      const balance = row?.total ?? 0;
+      if (already) return { success: true, data: { balance } } as const;
+      if (balance + coins < 0) return { success: false, error: "NEGATIVE_BALANCE" } as const;
+      await tx.insert(coinLedger).values({ readerId, type: "adjustment", coins, ref, note: reason });
+      return { success: true, data: { balance: balance + coins } } as const;
+    });
+  } catch (error) {
+    console.error("[data/coins.adjustBalance]", error);
+    return { success: false, error: "UNKNOWN" };
+  }
+}
+
+export type LedgerType = (typeof coinLedger.$inferSelect)["type"];
+
+export type AdminTransaction = {
+  id: string;
+  createdAt: Date;
+  readerId: string;
+  readerName: string;
+  isAnonymous: boolean;
+  type: LedgerType;
+  coins: number;
+  amountIdr: number | null;
+  ref: string | null;
+  note: string | null;
+  // Unlock satu bab (ref = id bab)
+  chapterNo: number | null;
+  novelTitle: string | null;
+  // Bonus paket: jumlah koin paket dari baris topup dengan ref yang sama
+  packageCoins: number | null;
+};
+
+// Semua transaksi, terbaru dulu, opsional disaring per tipe. Hanya baca — tidak ada jalur ubah/hapus.
+export async function getAdminTransactions(
+  type: LedgerType | null,
+  limit: number,
+): Promise<{ success: true; data: { transactions: AdminTransaction[]; hasMore: boolean; total: number } } | { success: false; error: string }> {
+  await connection();
+  try {
+    const topup = alias(coinLedger, "topup");
+    const [rows, [{ total }]] = await Promise.all([
+      db
+        .select({
+          id: coinLedger.id,
+          createdAt: coinLedger.createdAt,
+          readerId: coinLedger.readerId,
+          readerName: user.name,
+          isAnonymous: sql<boolean>`coalesce(${user.isAnonymous}, false)`,
+          type: coinLedger.type,
+          coins: coinLedger.coins,
+          amountIdr: coinLedger.amountIdr,
+          ref: coinLedger.ref,
+          note: coinLedger.note,
+          chapterNo: chapters.no,
+          novelTitle: novels.title,
+          packageCoins: topup.coins,
+        })
+        .from(coinLedger)
+        .innerJoin(user, eq(coinLedger.readerId, user.id))
+        .leftJoin(chapters, and(eq(coinLedger.type, "unlock"), sql`${coinLedger.ref} = ${chapters.id}::text`))
+        .leftJoin(novels, eq(chapters.novelId, novels.id))
+        .leftJoin(
+          topup,
+          and(eq(coinLedger.type, "package_bonus"), eq(topup.type, "topup"), eq(topup.readerId, coinLedger.readerId), eq(topup.ref, coinLedger.ref)),
+        )
+        .where(type ? eq(coinLedger.type, type) : undefined)
+        .orderBy(desc(coinLedger.createdAt), desc(coinLedger.id))
+        .limit(limit + 1),
+      db.select({ total: count() }).from(coinLedger),
+    ]);
+    return { success: true, data: { transactions: rows.slice(0, limit), hasMore: rows.length > limit, total } };
+  } catch (error) {
+    console.error("[data/coins.getAdminTransactions]", error);
+    return { success: false, error: "Daftar transaksi gagal dimuat" };
   }
 }
 

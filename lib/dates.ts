@@ -24,6 +24,20 @@ export function formatDate(date: Date): string {
   return longFormat.format(date).replace(/\./g, "");
 }
 
+const timeFormat = new Intl.DateTimeFormat("id-ID", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+// Tanggal + jam WIB untuk tabel transaksi, mis. "23 Des, 17.41" (tahun lain: "23 Des 2025, 17.41")
+export function formatDateTime(date: Date, now: Date = new Date()): string {
+  const sameYear = jakartaDateKey(date).slice(0, 4) === jakartaDateKey(now).slice(0, 4);
+  const day = (sameYear ? shortFormat : longFormat).format(date).replace(/\./g, "");
+  return `${day}, ${timeFormat.format(date).replace(":", ".")}`;
+}
+
+// "YYYY-MM-DD" → "23 Des" (ref ledger bonus harian)
+export function formatDateKey(key: string): string {
+  return shortFormat.format(new Date(`${key}T12:00:00+07:00`)).replace(/\./g, "");
+}
+
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

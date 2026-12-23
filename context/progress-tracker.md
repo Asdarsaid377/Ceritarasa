@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 3 — Dashboard Pengelolaan
-**Terakhir selesai:** 17 Genre & Paket Koin (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 18 Pembaca & Transaksi
-**Berikutnya:** 19 Komentar (moderasi)
+**Terakhir selesai:** 18 Pembaca & Transaksi (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 19 Komentar (moderasi)
+**Berikutnya:** 20 Pengaturan
 
 ---
 
@@ -40,7 +40,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 15 Bab
 - [x] 16 Banner & Rak Beranda
 - [x] 17 Genre & Paket Koin
-- [ ] 18 Pembaca & Transaksi
+- [x] 18 Pembaca & Transaksi
 - [ ] 19 Komentar (Moderasi)
 - [ ] 20 Pengaturan
 
@@ -146,5 +146,8 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (16) Isi rak (`shelves.novel_ids`, tanpa FK): server menolak id novel yang tidak ada dan duplikat; maks 30 novel per rak. Novel tersembunyi boleh dipilih (ditandai "Tersembunyi"/"(tersembunyi)") tetapi tidak tampil di Beranda. Pratinjau form banner memakai `BannerCardContent` dari `BannerCarousel` (tampilan sama persis dengan Beranda).
 - 2026-12-23 — (17) Genre: tambah & ganti nama saja (artboard tidak punya hapus; `novels.genre_id` ON DELETE SET NULL). Nama kembar ditolak tanpa beda huruf besar/kecil — dicek langsung saat mengetik (client) dan ulang di server (+ unique index). Maks 40 karakter. `moveItem()` dipindah ke `lib/data/ordering.ts` (dipakai banner, rak, genre, paket).
 - 2026-12-23 — (17) Paket koin: tanpa hapus (nonaktifkan saja — artboard tidak punya hapus). Batas: koin 1–100.000, bonus 0–100.000, harga Rp1–Rp100.000.000, label ≤16 (kosong → null). Warna label hijau = paket aktif termurah per koin (sama dengan Dompet). "Cukup untuk N bab" di form memakai `typicalChapterPrice()` (harga bab berbayar terbit paling sering, diekstrak dari `getWallet`), bukan angka 25 dari mock. Action paket di `actions/packages.ts` (admin), terpisah dari `actions/coins.ts` (pembaca).
+- 2026-12-23 — (18) Koreksi saldo = baris `adjustment` baru (`adjustBalance` di `lib/data/coins.ts`): baris pembaca dikunci, saldo dihitung ulang di transaksi, hasil < 0 ditolak. `ref = adj:<requestId>` (uuid dibuat sekali per dialog) → kirim ulang tidak mencatat dua kali. Alasan wajib (≤200), jumlah 1–99.999; alasan tampil di riwayat Dompet pembaca.
+- 2026-12-23 — (18) Pembaca anonim ditampilkan "Pembaca anonim" + "Perangkat #<6 karakter awal id>" (email placeholder Better Auth tidak pernah tampil). Admin tidak ikut daftar. Pembaca & transaksi: terbaru dulu, 50 baris per muat (`?tampil=`, maks 1000) — artboard Pembaca tidak punya tombol muat, ditambahkan karena pembaca anonim bisa ribuan. Saldo & jumlah bab dibuka diagregasi hanya untuk id di halaman itu.
+- 2026-12-23 — (18) Transaksi hanya baca. Saringan tipe lewat `?tipe=isi-koin|bonus-paket|bonus-harian|buka-bab|koreksi` (link, bukan state). Kolom waktu "Waktu (WIB)" — artboard menulis WITA, tetapi seluruh app memakai Asia/Jakarta (bonus harian, riwayat); konsisten WIB. Referensi dirangkai dari data ledger (bab/novel, bundel dari `note`, paket asal bonus lewat ref topup yang sama, order simulasi disingkat 8 karakter).
 - 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.

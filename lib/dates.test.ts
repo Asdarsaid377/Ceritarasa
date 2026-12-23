@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, formatDate, formatRelativeDay, formatRelativeTime, jakartaDateKey, resolveDateRange } from "@/lib/dates";
+import { addDays, formatDate, formatDateKey, formatDateTime, formatRelativeDay, formatRelativeTime, jakartaDateKey, resolveDateRange } from "@/lib/dates";
 
 describe("jakartaDateKey", () => {
   it("pergantian hari mengikuti WIB (UTC+7), bukan UTC", () => {
@@ -79,3 +79,19 @@ describe("formatDate", () => {
     expect(formatDate(new Date("2026-12-31T20:00:00Z"))).toBe("1 Jan 2027");
   });
 });
+
+describe("formatDateTime", () => {
+  const now = new Date("2026-12-23T12:00:00+07:00");
+  it("jam WIB dengan titik, tahun disebut bila berbeda", () => {
+    expect(formatDateTime(new Date("2026-12-23T10:41:00Z"), now)).toBe("23 Des, 17.41");
+    expect(formatDateTime(new Date("2026-12-22T17:05:00Z"), now)).toBe("23 Des, 00.05");
+    expect(formatDateTime(new Date("2025-12-23T01:00:00Z"), now)).toBe("23 Des 2025, 08.00");
+  });
+});
+
+describe("formatDateKey", () => {
+  it("kunci tanggal → tanggal pendek", () => {
+    expect(formatDateKey("2026-12-23")).toBe("23 Des");
+  });
+});
+
