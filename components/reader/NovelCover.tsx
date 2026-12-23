@@ -3,13 +3,14 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 // card = kartu rak Beranda (140px), banner = sampul banner (104px), shelf = Rak saya (88px),
-// thumb = daftar Jelajah (76px), hero = detail (172px)
+// thumb = daftar Jelajah (76px), hero = detail (172px), mini = tabel dashboard (36px, tanpa judul pengganti)
 const SIZES = {
   hero: { image: "172px", text: "p-4 text-xl leading-7" },
   card: { image: "140px", text: "p-3 text-lg leading-6" },
   banner: { image: "104px", text: "p-2.5 text-sm leading-5" },
   shelf: { image: "88px", text: "p-2 text-xs leading-4" },
   thumb: { image: "76px", text: "p-2 text-xs leading-4" },
+  mini: { image: "36px", text: "hidden" },
 } as const;
 
 type Props = {

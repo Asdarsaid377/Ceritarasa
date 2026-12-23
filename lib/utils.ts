@@ -22,3 +22,15 @@ export function formatRupiahRange(range: { min: number; max: number }): string {
     ? `≈ ${formatRupiah(range.max)}`
     : `≈ ${formatRupiah(range.min)}–${formatRupiah(range.max)}`
 }
+
+// Slug URL: huruf kecil a–z, angka, dipisah satu tanda hubung, mis. "Kontrak di Ujung Losari" → "kontrak-di-ujung-losari"
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+export function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+}

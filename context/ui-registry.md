@@ -52,6 +52,13 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Pola kelas kunci:** `text-sm leading-5 font-semibold`
 - **Catatan:** hanya weight & line-height yang diubah dari bawaan
 
+### Switch (base-ui, gaya shadcn)
+- **Path:** components/ui/switch.tsx
+- **Dipakai di:** NovelManager (kolom Tampil), NovelForm (Tampil di aplikasi)
+- **Referensi desain:** canvas → `DashNovel` / `DashNovelForm` (switch 44×24)
+- **Pola kelas kunci:** root `h-6 w-11 rounded-full bg-input p-0.5 data-checked:bg-primary` + fokus `outline-ring`; kenop `size-5 rounded-full bg-primary-foreground data-checked:translate-x-5`
+- **Catatan:** dibuat manual (bukan CLI shadcn) di atas `@base-ui/react/switch`; nama aksesibel wajib lewat `aria-label`/`aria-labelledby`
+
 ### LoginForm
 - **Path:** components/dashboard/LoginForm.tsx
 - **Dipakai di:** /dashboard/login
@@ -110,10 +117,10 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### NovelCover
 - **Path:** components/reader/NovelCover.tsx
-- **Dipakai di:** NovelCard, BannerCarousel, NovelListItem, NovelDetailContent
+- **Dipakai di:** NovelCard, BannerCarousel, NovelListItem, NovelDetailContent, LibraryItem, NovelManager, NovelForm
 - **Referensi desain:** canvas → `Beranda` (sampul kartu & banner)
-- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` 140px p-3 text-lg, `banner` 104px p-2.5 text-sm, `thumb` 76px p-2 text-xs, `hero` 172px p-4 text-xl)
-- **Catatan:** `coverPath` → `next/image` `/api/files/<path>` (`unoptimized`, route-nya feature 14). Judul pengganti `aria-hidden` — nama aksesibel dari judul kartu. Prop `label` (detail) → `role="img"` + `aria-label` / `alt`
+- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` 140px p-3 text-lg, `banner` 104px p-2.5 text-sm, `thumb` 76px p-2 text-xs, `hero` 172px p-4 text-xl, `mini` 36px tanpa judul — tabel dashboard)
+- **Catatan:** `coverPath` → `next/image` `/api/files/<path>` (`unoptimized`, route `app/api/files/[...path]`). Judul pengganti `aria-hidden` — nama aksesibel dari judul kartu. Prop `label` (detail) → `role="img"` + `aria-label` / `alt`
 
 ### NovelCard
 - **Path:** components/reader/NovelCard.tsx
@@ -361,3 +368,18 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Referensi desain:** canvas → `DashRingkasan`, `DashRingkasanMemuat`
 - **Pola kelas kunci:** grup segmen `rounded-lg border border-input bg-card p-0.5 gap-0.5`, tombol `min-h-11 dash:min-h-9 rounded-[7px] px-3.5 font-semibold`, aktif `bg-primary-soft text-primary` + `aria-pressed`; field ringkas `compactField` (ekspor RangeFilter) `h-12 dash:h-10 rounded-lg border-input bg-card px-3`; kerangka `animate-pulse rounded-sm bg-secondary`
 - **Catatan:** client (filter & select) — mengubah search params lewat `router.replace` tanpa scroll; parameter lain dipertahankan
+
+### NovelManager · NovelsContent
+- **Path:** components/dashboard/NovelManager.tsx (client), components/dashboard/NovelsContent.tsx (server)
+- **Dipakai di:** app/dashboard/(panel)/novel/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `DashNovel`, `DashNovelHapus`, `DashNovelTolak`, `DashNovelKosong`
+- **Pola kelas kunci:** kepala `flex flex-wrap items-end justify-between` h1 + tombol `size="sm" dash:min-h-9`; tabel dalam `overflow-x-auto rounded-xl border bg-card`, `min-w-250 border-separate border-spacing-0`, th `text-[13px] text-text-secondary py-3 pr-4 (pertama pl-5)`, sel `py-3 pr-4` + `border-b` kecuali baris terakhir; judul `th scope=row font-semibold` + slug `text-[13px] text-text-secondary`; 18+ `h-6 rounded-sm border border-input px-2 text-xs`, Umum teks `text-text-secondary`; aksi ghost `min-h-9 px-2.5` (Hapus `text-destructive`); dialog `AlertDialog` `max-w-120 rounded-xl bg-popover p-6 gap-5`, judul `text-lg leading-[26px]`, isi `text-text-secondary`; kosong: ikon Library `size-11 text-primary` + h2 `text-xl` + tombol default
+- **Catatan:** switch Tampil optimistis (`useOptimistic`), nonaktif selama menyimpan. Hapus → bila server menolak (`HAS_UNLOCKS`) dialog tolak dengan "Sembunyikan novel". `deleteCopy()` menyusun teks jumlah bab terbit + draf. NovelsContent memanggil `requireAdmin()`
+
+### NovelForm
+- **Path:** components/dashboard/NovelForm.tsx
+- **Dipakai di:** NovelManager (di dalam `Dialog.Popup` panel kanan `fixed inset-y-0 right-0 w-full max-w-150 bg-popover`, geser dari kanan)
+- **Referensi desain:** canvas → `DashNovelForm`
+- **Pola kelas kunci:** kepala `border-b py-3.5 pr-3.5 pl-6` judul `text-lg` + tutup `size-11`; isi `overflow-y-auto px-6 py-5 gap-4.5`; field `compactField w-full` (48px HP / 40px desktop), label `text-sm font-semibold`, petunjuk `text-[13px] text-text-secondary`; zona sampul `rounded-lg border border-dashed border-input p-4` (seret: `border-primary bg-primary-soft`), pratinjau `w-28 aspect-2/3`; chip tag `h-7 rounded-md bg-muted pl-2.5 text-[13px]` + tombol hapus `size-7`; label usia segmen `rounded-lg border border-input p-0.5`, aktif `bg-primary-soft text-primary` + `aria-pressed`; kaki `border-t px-6 py-3.5` error `role=alert text-destructive` + Batal/Simpan `size="sm"`
+- **Catatan:** client; kirim `FormData` ke `saveNovelAction` (field `tag` berulang, `cover` opsional). Cek tipe/ukuran sampul di browser hanya untuk kenyamanan — server memeriksa isi file. Enter/koma menambah tag, Backspace di input kosong menghapus tag terakhir
+

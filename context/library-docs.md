@@ -36,7 +36,7 @@ Catatan referensi library yang dipakai project ini. Tujuan file ini: mencegah Cl
 
 ### Next.js 16+
 - `middleware.ts` diganti nama menjadi `proxy.ts` — cek versi terpasang sebelum membuat file
-- File upload di Server Action: perhatikan batas `serverActions.bodySizeLimit` (default kecil) untuk sampul
+- File upload di Server Action: batas body default 1 MB → `experimental.serverActions.bodySizeLimit: "3mb"` di `next.config.ts` (sampul ≤ 2 MB)
 
 ### shadcn/ui
 - Install per component via CLI (`npx shadcn@latest add button`) — bukan npm package monolitik
@@ -62,6 +62,8 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
   - **Halaman yang pernah dikunjungi tetap di DOM (tersembunyi lewat React `<Activity>`)** saat navigasi client (Cache Components). Akibatnya: `document.querySelector` bisa menemukan elemen halaman lain → selalu cari di dalam ref milik komponen; `id` statis bisa ganda → pakai `useId()`; selector CSS `:has()` di layout ikut cocok dengan halaman tersembunyi; di Playwright pakai `:visible`. Efek di halaman tersembunyi dibersihkan (cleanup) dan dijalankan lagi saat kembali
   - Segmen page di-remount saat search params berubah — state input yang harus bertahan taruh di layout (lihat Jelajah)
   - File proxy: `proxy.ts` (docs: `app/api-reference/file-conventions/proxy.md`); `middleware.ts` sudah lama
+  - `fs` dengan path dinamis (UPLOAD_DIR) memicu peringatan build "Dynamic filesystem access causes tracing of the whole project" → beri komentar `/*turbopackIgnore: true*/` pada argumen path (lihat `lib/storage.ts`)
+  - Route handler: tipe konteks global `RouteContext<"/api/files/[...path]">` (dari typegen), `params` berupa Promise
 
 ### Tailwind CSS (4.3.3)
 
@@ -112,4 +114,5 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 
 - **Dipakai untuk:** bottom sheet ruang baca (`ReadingSettingsSheet`) dan sheet buka bab (`UnlockSheet`); kelas sheet bersama diekspor dari `ReadingSettingsSheet` (`SHEET_POPUP_CLASS` dkk.)
 - **Pola standar di project ini:** `Dialog.Root open/onOpenChange` → `Dialog.Portal` → `Dialog.Backdrop` + `Dialog.Popup` (ditata sebagai sheet bawah: `fixed inset-x-0 bottom-0 max-w-120 rounded-t-2xl`), `Dialog.Title`, `Dialog.Close`. Animasi lewat `data-starting-style:` / `data-ending-style:`. Docs: `node_modules/@base-ui/react/docs/react/components/dialog.md`
+- **Komponen lain yang dipakai:** `AlertDialog` (konfirmasi hapus: `Root/Portal/Backdrop/Viewport/Popup/Title/Description/Close`, role `alertdialog`), `Switch` (dibungkus `components/ui/switch.tsx`; status `data-checked`), `Dialog` sebagai panel kanan (`fixed inset-y-0 right-0 max-w-150`, geser `translate-x-full`). `Dialog.Close render={<Button …/>}` untuk tombol Batal
 - **Gotcha:** popup di-portal ke `body` — atribut/variabel CSS dari pembungkus halaman (mis. `data-reader-theme`) tidak ikut; pasang ulang di `Dialog.Popup`. Komponen `Drawer` (geser untuk menutup) ada, tetapi lebih kompleks; belum dipakai

@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 3 — Dashboard Pengelolaan
-**Terakhir selesai:** 13 Layout Dashboard & Ringkasan (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 14 Novel
-**Berikutnya:** 15 Bab
+**Terakhir selesai:** 14 Novel (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 15 Bab
+**Berikutnya:** 16 Banner & Rak Beranda
 
 ---
 
@@ -36,7 +36,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ### Phase 3 — Dashboard Pengelolaan
 
 - [x] 13 Layout Dashboard & Ringkasan
-- [ ] 14 Novel
+- [x] 14 Novel
 - [ ] 15 Bab
 - [ ] 16 Banner & Rak Beranda
 - [ ] 17 Genre & Paket Koin
@@ -135,4 +135,8 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (12) Komentar di halaman tersendiri `/novel/[slug]/komentar` (artboard `Komentar`) tanpa header & nav aplikasi; detail novel menampilkan jumlah + 2 komentar disetujui terbaru + "Tulis komentar". Teks kosong "Belum ada komentar. Jadilah yang pertama." tanpa artboard khusus.
 - 2026-12-23 — (13) Halaman dashboard di route group `app/dashboard/(panel)/` (layout: `requireAdmin()` + sidebar) agar `/dashboard/login` tetap tanpa sidebar; tiap halaman tetap memanggil `requireAdmin()`.
 - 2026-12-23 — (13) Funnel: "Pembaca melihat" = pembaca berbeda dengan `chapter_view` ATAU `unlock_prompt` (pembaca bab terkunci juga membuka halamannya — sesuai angka desain, layar buka ≤ melihat); "Lanjut" = melihat bab ini dan bab terbit berikutnya; semua dalam rentang tanggal WIB. "Dibuka" bisa > 100% dari layar buka karena bundel membuka bab tanpa layar buka (catatan kaki desain). Pengisian = rupiah baris topup (prototipe: simulasi).
+- 2026-12-23 — (14) Form novel = panel kanan (Dialog base-ui) di atas tabel, state client — bukan route terpisah. Novel baru: slug mengikuti judul sampai diubah manual; novel lama: slug tidak berubah sendiri saat judul diganti (tautan lama tetap jalan). Slug bentrok → pesan, bukan error.
+- 2026-12-23 — (14) Sampul: tipe dicek dari isi file (magic bytes JPG/PNG/WebP), ≤ 2 MB, disimpan apa adanya (tanpa konversi/resize) di `UPLOAD_DIR/covers/<uuid>.<ext>`; sampul lama & sampul novel yang dihapus ikut dihapus dari disk. `experimental.serverActions.bodySizeLimit = "3mb"`. Logika file di `lib/storage.ts` (file baru, dicatat di architecture).
+- 2026-12-23 — (14) Hapus novel ditolak bila ada `unlocks` di salah satu babnya (dicek di transaksi + FK RESTRICT sebagai cadangan) → dialog "Novel ini tidak bisa dihapus" + "Sembunyikan novel". Hapus juga membersihkan id novel dari `shelves.novel_ids`. Kolom "Bab" & judul dialog = bab terbit; draf disebut terpisah ("Satu draf bab juga ikut terhapus.").
+- 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.
