@@ -1,14 +1,70 @@
 // Data awal untuk development / instance baru. Jalankan: npm run db:seed
-// Menolak berjalan jika database sudah berisi novel — tidak pernah menimpa data.
+// 1. Akun owner dari ADMIN_EMAIL — dibuat hanya bila email itu belum ada (password tidak pernah ditimpa).
+// 2. Konten contoh — dilewati jika database sudah berisi novel. Tidak pernah menimpa data.
+import { randomUUID } from "node:crypto";
+
+import { hashPassword } from "better-auth/crypto";
 import { config } from "dotenv";
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { z } from "zod";
 
 import { appSettingsSchema, type AppSettings } from "../lib/settings";
 import * as schema from "./schema";
 
 config({ path: ".env.local" });
+
+type SeedDb = ReturnType<typeof drizzle<typeof schema>>;
+
+// Batas panjang sama dengan default Better Auth (8–128)
+const ownerEnvSchema = z.object({
+  ADMIN_EMAIL: z.email(),
+  ADMIN_PASSWORD: z.string().min(8).max(128),
+});
+
+// Mengembalikan id owner. Owner = user role "admin" + akun "credential" (email/password Better Auth).
+async function seedOwner(db: SeedDb): Promise<string> {
+  const parsed = ownerEnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    throw new Error("ADMIN_EMAIL (email valid) dan ADMIN_PASSWORD (8–128 karakter) wajib diisi di .env.local");
+  }
+  const email = parsed.data.ADMIN_EMAIL.toLowerCase();
+
+  const [existing] = await db
+    .select({ id: schema.user.id, role: schema.user.role })
+    .from(schema.user)
+    .where(eq(schema.user.email, email));
+  if (existing) {
+    if (existing.role !== "admin") {
+      throw new Error(`User ${email} sudah ada tetapi bukan admin — periksa manual, seed tidak mengubah role`);
+    }
+    console.log(`[seed] Owner ${email} sudah ada — dilewati.`);
+    return existing.id;
+  }
+
+  const userId = randomUUID();
+  const passwordHash = await hashPassword(parsed.data.ADMIN_PASSWORD);
+  await db.transaction(async (tx) => {
+    await tx.insert(schema.user).values({
+      id: userId,
+      name: "Pemilik",
+      email,
+      emailVerified: true,
+      role: "admin",
+    });
+    // Format sama dengan sign-up email Better Auth: accountId = userId, providerId "credential"
+    await tx.insert(schema.account).values({
+      id: randomUUID(),
+      accountId: userId,
+      providerId: "credential",
+      userId,
+      password: passwordHash,
+    });
+  });
+  console.log(`[seed] Owner ${email} dibuat.`);
+  return userId;
+}
 
 type ChapterSeed = {
   no: number;
@@ -252,9 +308,11 @@ async function main(): Promise<void> {
   const db = drizzle({ client, schema, casing: "snake_case" });
 
   try {
+    const ownerId = await seedOwner(db);
+
     const [existing] = await db.select({ total: count() }).from(schema.novels);
     if (existing && existing.total > 0) {
-      console.log("[seed] Database sudah berisi novel — seed dilewati, tidak ada data yang diubah.");
+      console.log("[seed] Database sudah berisi novel — konten contoh dilewati, tidak ada data yang diubah.");
       return;
     }
 
@@ -278,6 +336,7 @@ async function main(): Promise<void> {
             tags: ["kontrak", "CEO", "Makassar", "slow burn", "warisan keluarga"],
             ageRating: "adult",
             status: "ongoing",
+            authorId: ownerId,
             visible: true,
             wordCount: publishedWordCount(KONTRAK_CHAPTERS),
           },
@@ -290,6 +349,7 @@ async function main(): Promise<void> {
             tags: ["kapal", "misteri", "pelayaran"],
             ageRating: "general",
             status: "coming_soon",
+            authorId: ownerId,
             visible: true,
             wordCount: publishedWordCount(KABIN_CHAPTERS),
           },

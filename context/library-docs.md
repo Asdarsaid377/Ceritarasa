@@ -79,6 +79,17 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
   - Skrip `tsx` di project ini berjalan sebagai CJS: bungkus `await` dalam `async function main()` (top-level await gagal)
   - `drizzle.config.ts` memuat `.env.local` lewat `dotenv` (drizzle-kit tidak membacanya otomatis) dan langsung error bila `DATABASE_URL` kosong — juga untuk `db:generate`
 
+### Better Auth (1.7.31)
+
+- **Dipakai untuk:** sesi anonim pembaca + login email/password owner
+- **Pola standar di project ini:** import per subpath — `better-auth/adapters/drizzle`, `better-auth/next-js` (`toNextJsHandler`, `nextCookies`), `better-auth/plugins/anonymous`, `better-auth/cookies` (`getSessionCookie` untuk `proxy.ts`), `better-auth/crypto` (`hashPassword` di seed). Sesi server: `lib/session.ts` (dibungkus `cache()` React)
+- **Gotcha:**
+  - CLI sekarang paket `auth` (bukan `@better-auth/cli`, yang berhenti di 1.4/1.5-beta). Pin versinya sama dengan `better-auth`
+  - CLI menolak config yang (langsung atau lewat import) memuat `server-only` → karena itu opsi dipisah ke `lib/auth-options.ts` dan CLI memakai `db/auth-cli.ts`
+  - CLI menghasilkan `timestamp` tanpa zona — tambahkan `withTimezone: true` (lihat `database-standards.md`)
+  - Request ke endpoint POST tanpa header `Origin` yang cocok ditolak (cek CSRF) — saat uji dengan curl, kirim `-H "Origin: http://localhost:3000"`
+  - Dengan Cache Components, `headers()` wajib dipanggil di dalam `<Suspense>`, dan **jangan dibungkus try/catch** — saat prerender Next menolak promise-nya dengan sengaja (`HANGING_PROMISE_REJECTION`). Akibatnya `redirect()`/`notFound()` dari `requireAdmin()` terjadi setelah streaming dimulai: status HTTP tetap 200 (isi tidak dirender). Redirect 307 yang sebenarnya untuk pengunjung tanpa cookie dilakukan `proxy.ts`
+
 ### zod (4.6.7)
 
 - **Gotcha:** zod v4 — beberapa API berbeda dari v3 (mis. `z.email()` top-level, pesan error lewat `error`), cek docs sebelum memakai

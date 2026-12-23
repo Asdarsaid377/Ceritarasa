@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 1 — Foundation
-**Terakhir selesai:** 01 Setup Project (diverifikasi user 2026-12-23)
-**Sedang dikerjakan:** 02 Schema Database & Seed — kode selesai, diuji di PGlite (PostgreSQL WASM); menunggu verifikasi user di PostgreSQL asli
-**Berikutnya:** 03 Auth Dasar & Sesi
+**Terakhir selesai:** 02 Schema Database & Seed (user lanjut ke 03 pada 2026-12-23; diuji di PGlite — uji ulang di Docker PostgreSQL asli masih tertunda karena Docker belum terpasang)
+**Sedang dikerjakan:** 03 Auth Dasar & Sesi — backend selesai & diuji lewat HTTP di PGlite (login owner, tolak sign-up, anonim → 404, tanpa sesi → redirect). **Diblokir:** UI `/dashboard/login` menunggu referensi desain (`context/designs/dashboard-login.png`, dibuat dari `docs/prompt-claude-design.md`)
+**Berikutnya:** selesaikan 03 (halaman login) → 04 Shell Pembaca & Gerbang Usia
 
 ---
 
@@ -18,7 +18,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ### Phase 1 — Foundation
 
 - [x] 01 Setup Project
-- [ ] 02 Schema Database & Seed
+- [x] 02 Schema Database & Seed
 - [ ] 03 Auth Dasar & Sesi
 
 ### Phase 2 — Aplikasi Pembaca
@@ -75,6 +75,14 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (02) Trigger append-only juga menolak TRUNCATE pada `coin_ledger`/`unlocks` — riwayat uang tidak bisa dikosongkan lewat jalan pintas; reset lokal dengan menghapus volume Docker.
 - 2026-12-23 — (02) Driver `postgres` di-pin ke v3 — v4 tidak kompatibel dengan Drizzle 0.45 (insert `.returning()` multi-baris mengembalikan undefined).
 - 2026-12-23 — (02) Nilai default settings hanya ada di `db/seed.ts`; `lib/settings.ts` hanya berisi bentuk (zod) — mematuhi aturan "tidak ada teks/harga hardcode di kode aplikasi".
+- 2026-12-23 — (03) User meminta desain seluruh aplikasi dibuat dulu di Claude Design; prompt per batch ada di `docs/prompt-claude-design.md`, hasil export (nama file sesuai prompt) masuk `context/designs/`. UI feature 03+ menunggu desain itu.
+- 2026-12-23 — (03) Role owner lewat `user.additionalFields.role` (`reader`/`admin`) + check constraint, bukan plugin `admin` Better Auth — plugin admin membawa ban/impersonate yang tidak dibutuhkan satu owner.
+- 2026-12-23 — (03) Opsi Better Auth dipisah ke `lib/auth-options.ts` + file CLI `db/auth-cli.ts` (file baru di luar daftar awal architecture, sudah dicatat di sana) — CLI tidak bisa memuat `server-only`, dan pengaman `server-only` di `db/index.ts` tidak boleh dilepas.
+- 2026-12-23 — (03) Timestamp tabel auth diubah ke `timestamptz` (CLI menghasilkan tanpa zona) — konsisten dengan standar dan mencegah pergeseran 7 jam waktu kedaluwarsa sesi di server WIB.
+- 2026-12-23 — (03) Satu migration `0002_auth_users` untuk tabel auth + semua FK `reader_id`/`author_id` (satu perubahan logis: memperkenalkan user), plus `0003_user_role_check` (custom).
+- 2026-12-23 — (03) `requireAdmin()`: tanpa sesi → `/dashboard/login`; sesi non-admin → `notFound()`. Karena Cache Components, keduanya terjadi di dalam `<Suspense>` (HTTP 200 dengan UI not-found / redirect di client); 307 sesungguhnya untuk pengunjung tanpa cookie dari `proxy.ts`.
+- 2026-12-23 — (03) Halaman `/dashboard` sementara hanya teks "Dashboard — masuk sebagai <email>" tanpa referensi desain — placeholder verifikasi akses, diganti di feature 13.
+- 2026-12-23 — (03) Seed mengisi `novels.author_id` dengan id owner.
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---
@@ -85,4 +93,6 @@ _Format: tanggal — keputusan — alasan._
 - `context/designs/` masih kosong → setiap feature UI akan berhenti meminta referensi desain (aturan CLAUDE.md). `ui-tokens.md` dan `ui-rules.md` masih nilai template.
 - Pertanyaan terbuka dari PRD yang memblokir feature: gateway QRIS yang menerima konten dewasa (24), provider OTP WhatsApp (23), nama & domain final (26), opini hukum Pasal 407 KUHP (sebelum rilis publik).
 - Setup lokal: salin `.env.example` → `.env.local`, isi `DATABASE_URL=postgres://kisahrasa:kisahrasa@localhost:5432/kisahrasa` (default docker-compose), lalu `docker compose up -d`.
+- Docker belum terpasang di mesin dev. Pengujian sementara: server PGlite (`@electric-sql/pglite-socket`, dipasang di scratchpad, bukan di project) di port 5432 dengan `-m 20`.
+- `.env.example` di working tree berisi baris token GitHub (`ghp_…`) yang tidak sengaja tertempel — jangan di-commit; token harus di-revoke.
 - npm 11 memblokir install script esbuild — sengaja tidak di-approve, tool tetap jalan (lihat `library-docs.md`).

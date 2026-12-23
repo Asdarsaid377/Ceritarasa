@@ -48,6 +48,7 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   │   ├── settings.ts             → settings
 │   │   └── index.ts                → Re-export seluruh schema (satu-satunya barrel di luar components/ui)
 │   ├── migrations/                 → Hasil `drizzle-kit generate` + migration custom SQL. Jangan diedit setelah di-apply
+│   ├── auth-cli.ts                 → Khusus CLI Better Auth (generate db/schema/auth.ts), tidak diimpor aplikasi
 │   └── seed.ts                     → Data awal: 1 novel contoh, genre, paket koin, settings, owner
 ├── app/
 │   ├── globals.css                 → Import Tailwind + @theme tokens
@@ -78,7 +79,8 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   ├── reader/                     → Component aplikasi pembaca (NovelCard, ShelfRow, ReaderView, UnlockSheet …)
 │   └── dashboard/                  → Component dashboard (DataTable, NovelForm, ChapterEditor …)
 ├── lib/
-│   ├── auth.ts                     → Konfigurasi Better Auth (server)
+│   ├── auth.ts                     → Instance Better Auth (server-only)
+│   ├── auth-options.ts             → Opsi Better Auth tanpa koneksi DB (field, plugin) — dipakai auth.ts & db/auth-cli.ts
 │   ├── auth-client.ts              → Client Better Auth (browser)
 │   ├── session.ts                  → getReader(), requireReader(), requireAdmin()
 │   ├── data/                       → Query & business logic server-only per domain (chapters.ts, coins.ts, catalog.ts, stats.ts …)

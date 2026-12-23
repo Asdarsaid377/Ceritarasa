@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { user } from "./auth";
 import { chapters } from "./catalog";
 import { createdAtColumn, timestamps } from "./columns";
 
@@ -48,8 +49,10 @@ export const coinLedger = pgTable(
   "coin_ledger",
   {
     id: uuid().primaryKey().defaultRandom(),
-    // FK ke "user"(id) ON DELETE RESTRICT ditambahkan di feature 03
-    readerId: text().notNull(),
+    // Riwayat uang tidak boleh hilang diam-diam: user dengan ledger/unlock tidak bisa dihapus
+    readerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
     type: ledgerType().notNull(),
     // Positif = masuk, negatif = keluar
     coins: integer().notNull(),
@@ -79,8 +82,10 @@ export const coinLedger = pgTable(
 export const unlocks = pgTable(
   "unlocks",
   {
-    // FK ke "user"(id) ON DELETE RESTRICT ditambahkan di feature 03
-    readerId: text().notNull(),
+    // Riwayat uang tidak boleh hilang diam-diam: user dengan ledger/unlock tidak bisa dihapus
+    readerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
     chapterId: uuid()
       .notNull()
       .references(() => chapters.id, { onDelete: "restrict" }),

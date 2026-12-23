@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { user } from "./auth";
 import { timestamps } from "./columns";
 
 export const novelStatus = pgEnum("novel_status", ["ongoing", "completed", "coming_soon"]);
@@ -39,8 +40,8 @@ export const novels = pgTable(
     status: novelStatus().notNull().default("ongoing"),
     // Path relatif di UPLOAD_DIR, mis. covers/<uuid>.webp
     coverPath: text(),
-    // FK ke "user"(id) ditambahkan di feature 03 setelah tabel Better Auth ada
-    authorId: text(),
+    // Siap untuk penulis lain; penulis dihapus → novel tetap ada tanpa penulis
+    authorId: text().references(() => user.id, { onDelete: "set null" }),
     visible: boolean().notNull().default(false),
     // Dihitung ulang setiap bab terbit (feature 15)
     wordCount: integer().notNull().default(0),

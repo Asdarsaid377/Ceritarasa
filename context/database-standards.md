@@ -73,7 +73,7 @@ Setiap penyimpangan baru dari PRD dicatat di tabel ini + `progress-tracker.md`.
 
 - Schema: `db/schema/catalog.ts`, `coins.ts`, `reader.ts`, `settings.ts`; kolom timestamp bersama di `columns.ts`
 - Migration: `0000_init_schema.sql` (tabel, enum, constraint, index) dan `0001_ledger_immutability.sql` (trigger append-only)
-- **Kolom `reader_id` / `author_id` belum punya FK** — tabel `user` baru ada di feature 03. Migration feature 03 wajib menambah: `reader_id → "user"(id)` ON DELETE RESTRICT untuk `coin_ledger` & `unlocks`, ON DELETE CASCADE untuk `comments`, `progress`, `library_items`, `reading_events`; `novels.author_id → "user"(id)` ON DELETE SET NULL
+- FK `reader_id` / `author_id` ditambahkan di feature 03 (`0002_auth_users.sql`): RESTRICT untuk `coin_ledger` & `unlocks`, CASCADE untuk `comments`, `progress`, `library_items`, `reading_events`; `novels.author_id` SET NULL
 - Enum `age_rating`: `general` | `adult` (adult = label 18+)
 - `progress.position` = posisi gulir per mil (0–1000)
 - `shelves.novel_ids` tanpa FK per elemen — query rak wajib menyaring id yang tidak ada / novel tersembunyi
@@ -145,9 +145,14 @@ Bundel: total harga bab sisa × (1 − `bundle_discount_percent` dari settings),
 
 ## Auth (Better Auth)
 
-- Konfigurasi di `lib/auth.ts` dengan `drizzleAdapter(db, { provider: "pg" })`; handler di `app/api/auth/[...all]/route.ts`
-- Tabel auth di-generate dengan CLI Better Auth ke `db/schema/auth.ts`, lalu ikut migration drizzle-kit biasa
-- Prototipe: plugin `anonymous` (sesi dibuat saat konfirmasi usia) + email/password khusus owner (pendaftaran publik email/password dimatikan)
+- Opsi (field tambahan, plugin) di `lib/auth-options.ts`; instance server di `lib/auth.ts` dengan `drizzleAdapter(db, { provider: "pg", schema })`; handler di `app/api/auth/[...all]/route.ts`
+- Tabel auth di-generate dengan CLI Better Auth ke `db/schema/auth.ts`, lalu ikut migration drizzle-kit biasa:
+  `npx auth@1.7.31 generate --config db/auth-cli.ts --output db/schema/auth.ts --yes`
+  **Setelah regenerate, tambahkan lagi `{ withTimezone: true }` di setiap `timestamp(...)`** (CLI menghasilkan `timestamp` tanpa zona; jika lupa, `db:generate` akan memunculkan ALTER ke `timestamp` — tolak dan perbaiki)
+- Prototipe: plugin `anonymous` (sesi dibuat saat konfirmasi usia) + email/password khusus owner (`disableSignUp: true`)
+- Field tambahan `user.role` (`reader` | `admin`, default `reader`) dan `user.age_confirmed_at`, keduanya `input: false` — client tidak bisa mengisinya (`update-user` menolak dengan `FIELD_NOT_ALLOWED`). Check constraint `user_role_check` di migration `0003`
+- Owner dibuat `db/seed.ts` dari `ADMIN_EMAIL`/`ADMIN_PASSWORD` (user `role = 'admin'` + account `providerId = 'credential'`, hash `better-auth/crypto`); idempoten, tidak pernah menimpa password
+- Plugin anonymous menghapus user anonim setelah user itu login ke akun lain. Jika user anonim punya `coin_ledger`/`unlocks`, penghapusan ditolak FK RESTRICT (login tetap berhasil, Better Auth hanya mencatat error) — feature 22 wajib memindahkan data di `onLinkAccount` sebelum penghapusan
 - Rilis tertutup: Google OAuth + plugin `phoneNumber` (OTP dikirim lewat provider WhatsApp). Saat pembaca anonim mendaftar, data (unlocks, ledger, progress, rak) dipindah ke akun baru lewat hook link akun — wajib dites
 - Session via cookie httpOnly — jangan simpan token di localStorage
 - **Verifikasi nama plugin & API ke dokumentasi Better Auth versi terpasang** sebelum implementasi (lihat `library-docs.md`)

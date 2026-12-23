@@ -12,10 +12,11 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { user } from "./auth";
 import { chapters, novels } from "./catalog";
 import { createdAtColumn, timestamps } from "./columns";
 
-// Catatan: semua kolom reader_id di file ini mendapat FK ke "user"(id) ON DELETE CASCADE di feature 03.
+// Semua kolom reader_id di file ini: FK ke "user"(id) ON DELETE CASCADE.
 
 export const commentState = pgEnum("comment_state", ["pending", "approved", "hidden"]);
 
@@ -26,7 +27,9 @@ export const comments = pgTable(
     novelId: uuid()
       .notNull()
       .references(() => novels.id, { onDelete: "cascade" }),
-    readerId: text().notNull(),
+    readerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     body: text().notNull(),
     state: commentState().notNull().default("pending"),
     ...timestamps,
@@ -42,7 +45,9 @@ export const comments = pgTable(
 export const progress = pgTable(
   "progress",
   {
-    readerId: text().notNull(),
+    readerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     novelId: uuid()
       .notNull()
       .references(() => novels.id, { onDelete: "cascade" }),
@@ -66,7 +71,9 @@ export const progress = pgTable(
 export const libraryItems = pgTable(
   "library_items",
   {
-    readerId: text().notNull(),
+    readerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     novelId: uuid()
       .notNull()
       .references(() => novels.id, { onDelete: "cascade" }),
@@ -87,7 +94,9 @@ export const readingEvents = pgTable(
   "reading_events",
   {
     id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-    readerId: text().notNull(),
+    readerId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     novelId: uuid()
       .notNull()
       .references(() => novels.id, { onDelete: "cascade" }),
