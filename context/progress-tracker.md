@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 04 Shell Pembaca & Gerbang Usia (diverifikasi user 2026-12-23)
-**Sedang dikerjakan:** 05 Beranda
-**Berikutnya:** 06 Jelajah
+**Terakhir selesai:** 05 Beranda (diverifikasi user 2026-12-23)
+**Sedang dikerjakan:** 06 Jelajah
+**Berikutnya:** 07 Detail Novel
 
 ---
 
@@ -24,7 +24,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ### Phase 2 — Aplikasi Pembaca
 
 - [x] 04 Shell Pembaca & Gerbang Usia
-- [ ] 05 Beranda
+- [x] 05 Beranda
 - [ ] 06 Jelajah
 - [ ] 07 Detail Novel
 - [ ] 08 Ruang Baca & Gate Bab
@@ -93,6 +93,10 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (04) `getBalance` (`lib/data/coins.ts`) dibuat sekarang untuk pil saldo header; fungsi koin lain tetap di feature 09–10. `formatCoins()` di `lib/utils.ts`.
 - 2026-12-23 — (04) Link nav Jelajah/Rak/Dompet masih 404 sampai feature 06/09/11 — tidak dibuat halaman placeholder (di luar scope).
 - 2026-12-23 — (04) Dev server mencatat insight Next 16.5 "Could not validate that a segment … has instant navigation" untuk route pembaca: saat validasi tanpa sesi, gerbang menggantikan halaman. Disengaja (keamanan konten); bisa dibungkam dengan `export const instant = false` di `app/(reader)/layout.tsx` bila mengganggu — belum dipakai.
+- 2026-12-23 — (05) `getHomeContent()` (`lib/data/catalog.ts`): banner hanya tampil bila novelnya `visible`; isi rak mengikuti `novel_ids`, id novel tersembunyi/terhapus dilewati, rak tanpa novel tampil tidak dirender. Tanpa rak tampil → empty state "Raknya masih kosong" (banner tidak ditampilkan sendirian). Kartu hanya menerima `NovelCardData` (tanpa sinopsis).
+- 2026-12-23 — (05) Warna banner bergantian per urutan (primary, secondary) sesuai desain, bukan kolom DB. Pita bawah desain (`#4A162B`/`#CDB9BC`) didekati dengan token `primary-hover`/`secondary-hover`. Token baru `--shadow-cover`, utility `scrollbar-none`.
+- 2026-12-23 — (05) Sampul tanpa `cover_path` → bidang `primary-soft` dengan judul serif; sampul asli via `next/image` (`unoptimized`) ke `/api/files/<path>` yang baru ada di feature 14.
+- 2026-12-23 — (05) Env opsional `DATABASE_POOL_MAX` (default 10) di `db/index.ts` — PGlite hanya satu sesi sehingga query paralel dari beberapa koneksi bertabrakan; `.env.local` lokal diisi `1`.
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---
@@ -103,6 +107,6 @@ _Format: tanggal — keputusan — alasan._
 - Referensi desain: canvas Claude Design (lihat `context/designs/README.md`); token & aturan UI sudah final di `ui-tokens.md` / `ui-rules.md`.
 - Pertanyaan terbuka dari PRD yang memblokir feature: gateway QRIS yang menerima konten dewasa (24), provider OTP WhatsApp (23), nama & domain final (26), opini hukum Pasal 407 KUHP (sebelum rilis publik).
 - Setup lokal: salin `.env.example` → `.env.local`, isi `DATABASE_URL=postgres://kisahrasa:kisahrasa@localhost:5432/kisahrasa` (default docker-compose), lalu `docker compose up -d`.
-- Docker belum terpasang di mesin dev. Pengujian sementara: server PGlite (`@electric-sql/pglite-socket`, dipasang di scratchpad, bukan di project) di port 5432 dengan `-m 20`.
+- Docker belum terpasang di mesin dev. Pengujian sementara: server PGlite (`@electric-sql/pglite-socket`, dipasang di scratchpad, bukan di project) di port 5432 dengan `-m 20`; wajib `DATABASE_POOL_MAX=1` di `.env.local`.
 - `.env.example` di working tree berisi baris token GitHub (`ghp_…`) yang tidak sengaja tertempel — jangan di-commit; token harus di-revoke.
 - npm 11 memblokir install script esbuild — sengaja tidak di-approve, tool tetap jalan (lihat `library-docs.md`).

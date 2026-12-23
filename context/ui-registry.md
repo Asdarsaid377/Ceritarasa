@@ -96,8 +96,62 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### AgeBadge
 - **Path:** components/reader/AgeBadge.tsx
-- **Dipakai di:** belum dipakai (kartu novel feature 05, detail feature 07)
+- **Dipakai di:** NovelCard, BannerCarousel (detail novel menyusul feature 07)
 - **Referensi desain:** canvas → `Main`, bagian "Badge" → Usia
 - **Pola kelas kunci:** `h-6 rounded-sm px-2 text-xs font-semibold`; `cover` = `bg-foreground text-background ring-1 ring-background/55`; `outline` = `border border-input text-foreground`
 - **Catatan:** desain memakai teks `#FFFFFF`; diganti token `background` (#fbf7f6) agar tidak ada hex di component
 
+### StatusBadge
+- **Path:** components/reader/StatusBadge.tsx
+- **Dipakai di:** NovelCard
+- **Referensi desain:** canvas → `Main`, bagian "Badge" → Status; `Beranda` (kartu)
+- **Pola kelas kunci:** `h-6 rounded-sm px-2 text-xs font-semibold`; ongoing "Berlanjut" `bg-info-soft text-info`, completed "Tamat" `bg-success-soft text-success`, coming_soon "Segera terbit" `bg-warning-soft text-warning`
+- **Catatan:** label dari enum `novels.status`; pakai juga di Jelajah/Detail
+
+### NovelCover
+- **Path:** components/reader/NovelCover.tsx
+- **Dipakai di:** NovelCard, BannerCarousel
+- **Referensi desain:** canvas → `Beranda` (sampul kartu & banner)
+- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` p-3 text-lg, `banner` p-2.5 text-sm)
+- **Catatan:** `coverPath` → `next/image` `/api/files/<path>` (`unoptimized`, route-nya feature 14). Judul pengganti `aria-hidden` — nama aksesibel dari judul kartu
+
+### NovelCard
+- **Path:** components/reader/NovelCard.tsx
+- **Dipakai di:** ShelfRow (nanti Jelajah, Rak)
+- **Referensi desain:** canvas → `Beranda` (rak)
+- **Pola kelas kunci:** Link `flex w-35 flex-none flex-col`; sampul `shadow-cover` + AgeBadge `absolute right-2 bottom-2`; judul `mb-2 line-clamp-2 font-serif text-base leading-5.5 font-semibold`; status `mt-auto`
+- **Catatan:** menerima `NovelCardData` (tanpa sinopsis). Link ke `/novel/<slug>`
+
+### ShelfRow
+- **Path:** components/reader/ShelfRow.tsx
+- **Dipakai di:** HomeContent
+- **Referensi desain:** canvas → `Beranda`
+- **Pola kelas kunci:** section `flex flex-col gap-3.5`, h2 `px-4 text-xl leading-7 font-semibold`; ul `scrollbar-none flex snap-x snap-proximity scroll-pl-4 gap-3 overflow-x-auto px-4 pt-0.5 pb-4.5 -mb-4.5`, li `snap-start`
+- **Catatan:** `pb-4.5 -mb-4.5` memberi ruang bayangan sampul tanpa menambah jarak antar-rak
+
+### BannerCarousel
+- **Path:** components/reader/BannerCarousel.tsx
+- **Dipakai di:** HomeContent
+- **Referensi desain:** canvas → `Beranda` (section "Banner")
+- **Pola kelas kunci:** ul `scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto px-4`; li `snap-center w-[calc(100%-44px)]` (satu banner: `w-full`, tanpa titik); kartu `min-h-51 rounded-xl px-5 pt-5`, warna bergantian `bg-primary`/`bg-secondary` + pita bawah `h-2 bg-primary-hover`/`bg-secondary-hover`; judul `font-serif text-[22px] leading-[29px]`; sampul `w-26 self-end mb-2`; titik `h-1.5`, aktif `w-5 bg-primary`, lain `w-1.5 bg-input`, `role="img"` "Banner X dari N"
+- **Catatan:** client (posisi titik dari scroll). Pita bawah desain `#4A162B`/`#CDB9BC` → didekati dengan token hover agar tanpa hex
+
+### ReloadButton
+- **Path:** components/reader/ReloadButton.tsx
+- **Dipakai di:** HomeContent (empty/galat)
+- **Referensi desain:** canvas → `BerandaKosong`
+- **Pola kelas kunci:** `Button variant="outline"`
+- **Catatan:** client, `router.refresh()` (muat ulang data server tanpa reload penuh)
+
+### HomeContent
+- **Path:** components/reader/HomeContent.tsx
+- **Dipakai di:** app/(reader)/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `Beranda`, `BerandaKosong`
+- **Pola kelas kunci:** pesan kosong/galat `flex flex-1 flex-col items-center justify-center gap-2 px-7 py-10 text-center`, ikon lucide Library `size-11 text-primary` strokeWidth 1.5
+- **Catatan:** tanpa rak tampil → "Raknya masih kosong" (banner tidak ditampilkan sendirian). Galat DB → "Beranda gagal dimuat" dengan pola sama (tidak ada artboard khusus)
+
+### HomeSkeleton
+- **Path:** components/reader/HomeSkeleton.tsx
+- **Dipakai di:** app/(reader)/page.tsx (fallback Suspense)
+- **Referensi desain:** canvas → `BerandaMemuat`
+- **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`; banner `h-54 rounded-xl w-[calc(100%-44px)]`; rak judul `h-5 w-40`, kartu `w-35` (sampul 2:3, 2 baris `h-4`, badge `h-6 w-19`)

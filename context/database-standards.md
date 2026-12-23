@@ -9,6 +9,7 @@ Semua aturan database, auth, koin, dan penyimpanan file untuk Kisahrasa. Project
 ```bash
 # .env.local — JANGAN pernah di-commit
 DATABASE_URL=postgres://kisahrasa:kisahrasa@localhost:5432/kisahrasa
+DATABASE_POOL_MAX=10          # opsional; 1 untuk PGlite (satu sesi — query paralel bertabrakan)
 BETTER_AUTH_SECRET=...        # string acak panjang
 BETTER_AUTH_URL=http://localhost:3000
 ADMIN_EMAIL=...               # email owner, di-seed sebagai role admin

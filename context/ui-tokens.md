@@ -57,6 +57,10 @@ className="bg-purple-500 text-gray-600"
 
 Radius: `--radius: 0.625rem` (10px, tombol & input). Turunan: `rounded-sm` 6px (badge, skeleton), `rounded-xl` 14px (kartu, banner, dialog), `rounded-2xl` 20px (sudut atas sheet). Sampul novel memakai 4px (`rounded-[4px]`).
 
+Bayangan: `--shadow-cover` → `shadow-cover` (sampul di kartu novel; dua lapis dari `foreground` 16% & 10%, setara `rgba(42,29,35,.16/.1)` di desain). Token baru feature 05.
+
+Utility: `scrollbar-none` (didefinisikan dengan `@utility` di globals.css) — baris gulir horizontal rak & banner tanpa scrollbar terlihat. Utility baru feature 05.
+
 Font: `--font-sans` = **Plus Jakarta Sans** (UI, 400/500/600) dan `--font-serif` = **Literata** (naskah, judul novel & bab; 400/500/600 + miring 400, sumbu `opsz`). Keduanya dari `next/font/google` di `app/layout.tsx`. Class: `font-sans` (default), `font-serif`.
 
 ### Token ruang baca (ditambahkan ke globals.css di feature 08)

@@ -17,7 +17,13 @@ function createSqlClient(): SqlClient {
   if (!databaseUrl) {
     throw new Error("DATABASE_URL belum diisi di .env.local");
   }
-  return postgres(databaseUrl, { max: 10 });
+  // DATABASE_POOL_MAX opsional (default 10). PGlite (DB uji lokal sementara) wajib 1: ia hanya
+  // punya satu sesi, sehingga query paralel dari beberapa koneksi saling bertabrakan.
+  const poolMax = Number(process.env.DATABASE_POOL_MAX ?? 10);
+  if (!Number.isInteger(poolMax) || poolMax < 1) {
+    throw new Error("DATABASE_POOL_MAX harus bilangan bulat ≥ 1");
+  }
+  return postgres(databaseUrl, { max: poolMax });
 }
 
 const sql = globalThis.__kisahrasaSql ?? createSqlClient();
