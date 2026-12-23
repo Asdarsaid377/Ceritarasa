@@ -62,7 +62,7 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 ### Tailwind CSS (4.3.3)
 
 - **Pola standar di project ini:** diproses lewat loader Turbopack `@tailwindcss/turbopack` (di `next.config.ts`), **bukan** `@tailwindcss/postcss` — tidak ada `postcss.config.*`
-- **Gotcha:** token lewat `:root` + `@theme inline` (lihat `ui-tokens.md`)
+- **Gotcha:** token lewat `:root` + `@theme inline` (lihat `ui-tokens.md`). `outline-none` di v4 mengatur `--tw-outline-style: none`, sehingga `focus-visible:outline-2` saja tidak menampilkan garis — tambahkan `focus-visible:outline-solid`
 
 ### shadcn/ui (CLI 4.24.1, style `base-nova`)
 
@@ -84,6 +84,7 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 - **Dipakai untuk:** sesi anonim pembaca + login email/password owner
 - **Pola standar di project ini:** import per subpath — `better-auth/adapters/drizzle`, `better-auth/next-js` (`toNextJsHandler`, `nextCookies`), `better-auth/plugins/anonymous`, `better-auth/cookies` (`getSessionCookie` untuk `proxy.ts`), `better-auth/crypto` (`hashPassword` di seed). Sesi server: `lib/session.ts` (dibungkus `cache()` React)
 - **Gotcha:**
+  - Client browser: `createAuthClient()` dari `better-auth/react` di `lib/auth-client.ts` (tanpa `baseURL` = origin yang sama). `signIn.email()` mengembalikan `{ data, error }` dengan `error.status` (401 data salah, 429 rate limit) — tidak throw untuk galat HTTP
   - CLI sekarang paket `auth` (bukan `@better-auth/cli`, yang berhenti di 1.4/1.5-beta). Pin versinya sama dengan `better-auth`
   - CLI menolak config yang (langsung atau lewat import) memuat `server-only` → karena itu opsi dipisah ke `lib/auth-options.ts` dan CLI memakai `db/auth-cli.ts`
   - CLI menghasilkan `timestamp` tanpa zona — tambahkan `withTimezone: true` (lihat `database-standards.md`)

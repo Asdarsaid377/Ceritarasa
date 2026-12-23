@@ -18,7 +18,8 @@ Dokumen ini adalah **gerbang wajib** untuk semua pekerjaan UI. Claude Code tidak
 
 Cek `context/designs/`:
 
-- Format nama file: `<nama-halaman>.png` atau `<nama-halaman>-<bagian>.png`
+- **Sumber utama: canvas Claude Design** yang tertaut di `context/designs/README.md`. Cari artboard untuk route tersebut di tabel "Peta route → artboard", lalu baca kodenya dari canvas (`read_file` → `project/<Artboard>.dc.html`)
+- Gambar tambahan (opsional) — format nama file: `<nama-halaman>.png` atau `<nama-halaman>-<bagian>.png`
   Contoh: `dashboard.png`, `login.png`, `profile-form.png`
 - Jika ada beberapa breakpoint: `dashboard-mobile.png`, `dashboard-desktop.png`
 

@@ -6,55 +6,59 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Token project — sumber: context/ui-tokens.md.
- * Nilai di :root masih TEMPLATE sampai referensi desain masuk ke context/designs/.
+ * Token project — sumber: context/ui-tokens.md (nilai final dari canvas Claude Design, lihat context/designs/README.md).
  * Penamaan mengikuti konvensi shadcn/ui agar primitive dan component project memakai token yang sama.
  */
 :root {
   /* Halaman & permukaan */
-  --background: #f6f7fb;
-  --foreground: #101828;
+  --background: #fbf7f6;
+  --foreground: #2a1d23;
   --card: #ffffff;
-  --card-foreground: #101828;
+  --card-foreground: #2a1d23;
   --popover: #ffffff;
-  --popover-foreground: #101828;
-  --surface-secondary: #f9fafb;
+  --popover-foreground: #2a1d23;
+  --surface-secondary: #f5edec;
 
   /* Brand */
-  --primary: #7c5cfc;
-  --primary-hover: #6a4be0;
-  --primary-foreground: #ffffff;
-  --primary-soft: #f1edff;
+  --primary: #7b2d4b;
+  --primary-hover: #61203a;
+  --primary-foreground: #fff9f8;
+  --primary-soft: #f6e3e9;
 
   /* Netral */
-  --secondary: #f9fafb;
-  --secondary-foreground: #101828;
-  --muted: #f9fafb;
-  --muted-foreground: #99a1af;
-  --text-secondary: #4a5565;
-  --accent: #f1edff;
-  --accent-foreground: #101828;
+  --secondary: #ede1e1;
+  --secondary-hover: #e3d4d5;
+  --secondary-foreground: #47303a;
+  --muted: #f2eaea;
+  --muted-foreground: #705e66;
+  --text-secondary: #57444c;
+  --accent: #f4eaeb;
+  --accent-foreground: #2a1d23;
 
   /* Garis & fokus */
-  --border: #e7eaf3;
-  --input: #e7eaf3;
-  --ring: #7c5cfc;
+  --border: #e4d8d8;
+  --input: #917d85;
+  --ring: #a8527a;
 
   /* Status */
-  --destructive: #ef4444;
-  --destructive-soft: #fef2f2;
-  --success: #10b981;
-  --success-soft: #ecfdf5;
-  --warning: #ff8904;
-  --warning-soft: #fff7ed;
-  --info: #61a8ff;
-  --info-soft: #eff6ff;
+  --destructive: #b3261e;
+  --destructive-hover: #8f1c16;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fbe7e4;
+  --success: #2b6748;
+  --success-soft: #e1f0e7;
+  --warning: #85500a;
+  --warning-soft: #faebd2;
+  --info: #28597f;
+  --info-soft: #e2edf5;
 
   --radius: 0.625rem;
 }
 
 @theme inline {
+  /* Plus Jakarta Sans untuk UI, Literata untuk naskah & judul novel/bab (variabel dari next/font di app/layout.tsx) */
   --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
   --font-heading: var(--font-sans);
 
   --color-background: var(--background);
@@ -71,6 +75,7 @@
   --color-primary-soft: var(--primary-soft);
 
   --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -83,6 +88,8 @@
   --color-ring: var(--ring);
 
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -95,7 +102,7 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-2xl: calc(var(--radius) * 2);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }

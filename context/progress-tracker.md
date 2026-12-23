@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 1 — Foundation
-**Terakhir selesai:** 02 Schema Database & Seed (user lanjut ke 03 pada 2026-12-23; diuji di PGlite — uji ulang di Docker PostgreSQL asli masih tertunda karena Docker belum terpasang)
-**Sedang dikerjakan:** 03 Auth Dasar & Sesi — backend selesai & diuji lewat HTTP di PGlite (login owner, tolak sign-up, anonim → 404, tanpa sesi → redirect). **Diblokir:** UI `/dashboard/login` menunggu referensi desain (`context/designs/dashboard-login.png`, dibuat dari `docs/prompt-claude-design.md`)
-**Berikutnya:** selesaikan 03 (halaman login) → 04 Shell Pembaca & Gerbang Usia
+**Terakhir selesai:** 03 Auth Dasar & Sesi (login diverifikasi user di browser 2026-12-23; database uji PGlite)
+**Sedang dikerjakan:** 04 Shell Pembaca & Gerbang Usia
+**Berikutnya:** 05 Beranda
 
 ---
 
@@ -19,7 +19,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 - [x] 01 Setup Project
 - [x] 02 Schema Database & Seed
-- [ ] 03 Auth Dasar & Sesi
+- [x] 03 Auth Dasar & Sesi
 
 ### Phase 2 — Aplikasi Pembaca
 
@@ -81,6 +81,11 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (03) Timestamp tabel auth diubah ke `timestamptz` (CLI menghasilkan tanpa zona) — konsisten dengan standar dan mencegah pergeseran 7 jam waktu kedaluwarsa sesi di server WIB.
 - 2026-12-23 — (03) Satu migration `0002_auth_users` untuk tabel auth + semua FK `reader_id`/`author_id` (satu perubahan logis: memperkenalkan user), plus `0003_user_role_check` (custom).
 - 2026-12-23 — (03) `requireAdmin()`: tanpa sesi → `/dashboard/login`; sesi non-admin → `notFound()`. Karena Cache Components, keduanya terjadi di dalam `<Suspense>` (HTTP 200 dengan UI not-found / redirect di client); 307 sesungguhnya untuk pengunjung tanpa cookie dari `proxy.ts`.
+- 2026-12-23 — (03) Referensi desain = canvas Claude Design (link & peta route → artboard di `context/designs/README.md`), dibaca langsung dari kode artboard; PNG tidak wajib lagi. `ui-workflow.md` step 1 disesuaikan.
+- 2026-12-23 — (03) Token final dari canvas masuk `globals.css` + `ui-tokens.md`; token baru `secondary-hover`, `destructive-hover`, `destructive-foreground` (desain memakai hex itu langsung). `--radius-2xl` diubah ke 2× radius (20px, sudut sheet). Font: Plus Jakarta Sans (`--font-sans`) + Literata (`--font-serif`). `ui-rules.md` diisi dari desain.
+- 2026-12-23 — (03) Primitive shadcn Button/Input/Label dimodifikasi mengikuti sistem desain (detail di `ui-registry.md`).
+- 2026-12-23 — (03) Login owner lewat `authClient.signIn.email` di browser, bukan Server Action `auth.api.signInEmail` — panggilan `auth.api` dari server melewati rate limit Better Auth (sign-in dibatasi 3 per 10 detik di produksi).
+- 2026-12-23 — (03) `lib/data/settings.ts` (`getAppSettings`) dibuat lebih awal dari rencana (feature 04) — wordmark login wajib dari settings, bukan teks mati. Dibaca per request via `connection()` agar `next build` tidak butuh database.
 - 2026-12-23 — (03) Halaman `/dashboard` sementara hanya teks "Dashboard — masuk sebagai <email>" tanpa referensi desain — placeholder verifikasi akses, diganti di feature 13.
 - 2026-12-23 — (03) Seed mengisi `novels.author_id` dengan id owner.
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
@@ -90,7 +95,7 @@ _Format: tanggal — keputusan — alasan._
 ## Catatan (Notes)
 
 - PRD asli: `docs/prd-kisahrasa.md`; teks prototipe: `docs/prototipe-kisahrasa.md`.
-- `context/designs/` masih kosong → setiap feature UI akan berhenti meminta referensi desain (aturan CLAUDE.md). `ui-tokens.md` dan `ui-rules.md` masih nilai template.
+- Referensi desain: canvas Claude Design (lihat `context/designs/README.md`); token & aturan UI sudah final di `ui-tokens.md` / `ui-rules.md`.
 - Pertanyaan terbuka dari PRD yang memblokir feature: gateway QRIS yang menerima konten dewasa (24), provider OTP WhatsApp (23), nama & domain final (26), opini hukum Pasal 407 KUHP (sebelum rilis publik).
 - Setup lokal: salin `.env.example` → `.env.local`, isi `DATABASE_URL=postgres://kisahrasa:kisahrasa@localhost:5432/kisahrasa` (default docker-compose), lalu `docker compose up -d`.
 - Docker belum terpasang di mesin dev. Pengujian sementara: server PGlite (`@electric-sql/pglite-socket`, dipasang di scratchpad, bukan di project) di port 5432 dengan `-m 20`.

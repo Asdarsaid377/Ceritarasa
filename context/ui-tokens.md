@@ -2,7 +2,7 @@
 
 Design tokens project ini. Semua warna, typography, spacing, dan nilai component diekstrak dari desain di `context/designs/`. Pakai nilai persis dari sini — jangan hardcode warna atau memakai kelas warna bawaan Tailwind di component.
 
-> **STATUS: NILAI TEMPLATE.** `context/designs/` masih kosong. Struktur dan nama token sudah final (feature 01); nilai hex diganti setelah referensi desain masuk. Implementasi ada di `app/globals.css` — file ini dan globals.css harus selalu sama.
+> **STATUS: FINAL (23 Des 2026).** Nilai dari artboard `Main` (Sistem Desain) di canvas Claude Design — lihat `designs/README.md`. Implementasi ada di `app/globals.css` — file ini dan globals.css harus selalu sama.
 
 ---
 
@@ -29,36 +29,45 @@ className="bg-purple-500 text-gray-600"
 
 ## Daftar Token
 
-| Token (`--color-*` → class) | Nilai template | Peran |
+| Token (`--color-*` → class) | Nilai | Peran |
 | --- | --- | --- |
-| `background` | `#f6f7fb` | Latar halaman |
-| `foreground` | `#101828` | Teks utama |
-| `card` / `card-foreground` | `#ffffff` / `#101828` | Permukaan card, sheet |
-| `popover` / `popover-foreground` | `#ffffff` / `#101828` | Dropdown, popover |
-| `surface-secondary` | `#f9fafb` | Permukaan sekunder (baris tabel selang-seling, area input) |
-| `primary` | `#7c5cfc` | Brand / aksi utama |
-| `primary-hover` | `#6a4be0` | Hover aksi utama |
-| `primary-foreground` | `#ffffff` | Teks di atas primary |
-| `primary-soft` | `#f1edff` | Latar badge / highlight brand |
-| `secondary` / `secondary-foreground` | `#f9fafb` / `#101828` | Tombol sekunder |
-| `muted` / `muted-foreground` | `#f9fafb` / `#99a1af` | Latar redup / teks muted |
-| `text-secondary` | `#4a5565` | Teks sekunder (lebih gelap dari muted) |
-| `accent` / `accent-foreground` | `#f1edff` / `#101828` | **Konvensi shadcn:** latar hover item menu, BUKAN warna brand |
-| `border` | `#e7eaf3` | Garis |
-| `input` | `#e7eaf3` | Border input |
-| `ring` | `#7c5cfc` | Fokus |
-| `destructive` / `destructive-soft` | `#ef4444` / `#fef2f2` | Bahaya, hapus |
-| `success` / `success-soft` | `#10b981` / `#ecfdf5` | Berhasil |
-| `warning` / `warning-soft` | `#ff8904` / `#fff7ed` | Peringatan |
-| `info` / `info-soft` | `#61a8ff` / `#eff6ff` | Informasi |
+| `background` | `#fbf7f6` | Latar halaman |
+| `foreground` | `#2a1d23` | Teks utama |
+| `card` / `card-foreground` | `#ffffff` / `#2a1d23` | Kartu dan panel |
+| `popover` / `popover-foreground` | `#ffffff` / `#2a1d23` | Sheet, dialog, menu |
+| `surface-secondary` | `#f5edec` | Blok pembeda, empty state, latar halaman login & latar desktop di luar kolom pembaca |
+| `primary` | `#7b2d4b` | Brand (ungu manggis) / tombol utama, item aktif |
+| `primary-hover` | `#61203a` | Primary saat hover/ditekan |
+| `primary-foreground` | `#fff9f8` | Teks di atas primary |
+| `primary-soft` | `#f6e3e9` | Pilihan aktif, badge Terbuka |
+| `secondary` / `secondary-foreground` | `#ede1e1` / `#47303a` | Tombol pendamping |
+| `secondary-hover` | `#e3d4d5` | Secondary saat hover (token baru feature 03) |
+| `muted` / `muted-foreground` | `#f2eaea` / `#705e66` | Area nonaktif / metadata, placeholder |
+| `text-secondary` | `#57444c` | Sinopsis, keterangan |
+| `accent` / `accent-foreground` | `#f4eaeb` / `#2a1d23` | **Konvensi shadcn:** latar hover item menu & tombol outline/ghost, BUKAN warna brand |
+| `border` | `#e4d8d8` | Garis pemisah, tepi kartu (dekoratif) |
+| `input` | `#917d85` | Tepi input & tombol outline (kontras 3:1+) |
+| `ring` | `#a8527a` | Cincin fokus (garis luar 2px, offset 2px) |
+| `destructive` / `destructive-soft` | `#b3261e` / `#fbe7e4` | Hapus, galat / latar pesan galat |
+| `destructive-hover` | `#8f1c16` | Destructive saat hover (token baru feature 03) |
+| `destructive-foreground` | `#ffffff` | Teks di atas destructive (token baru feature 03) |
+| `success` / `success-soft` | `#2b6748` / `#e1f0e7` | Berhasil, Gratis, Tamat |
+| `warning` / `warning-soft` | `#85500a` / `#faebd2` | Perlu perhatian, Segera terbit |
+| `info` / `info-soft` | `#28597f` / `#e2edf5` | Informasi, Berlanjut |
 
-Radius: `--radius: 0.625rem`, turunan `rounded-sm` … `rounded-4xl` dihitung dari situ.
+Radius: `--radius: 0.625rem` (10px, tombol & input). Turunan: `rounded-sm` 6px (badge, skeleton), `rounded-xl` 14px (kartu, banner, dialog), `rounded-2xl` 20px (sudut atas sheet). Sampul novel memakai 4px (`rounded-[4px]`).
 
-Font: `--font-sans` dari `next/font` di `app/layout.tsx` (sementara Geist).
+Font: `--font-sans` = **Plus Jakarta Sans** (UI, 400/500/600) dan `--font-serif` = **Literata** (naskah, judul novel & bab; 400/500/600 + miring 400, sumbu `opsz`). Keduanya dari `next/font/google` di `app/layout.tsx`. Class: `font-sans` (default), `font-serif`.
 
-### Token yang menyusul (feature 08)
+### Token ruang baca (ditambahkan ke globals.css di feature 08)
 
-Tema ruang baca **terang / krem / gelap** butuh token sendiri (latar & teks bacaan), mis. `reader-bg`, `reader-fg` yang nilainya berganti per tema lewat class/atribut di container ruang baca. Ditambahkan saat feature 08 berdasarkan desain.
+Tiga tema, masing-masing hanya dua warna; kontrol di halaman baca memakai dua warna itu juga. Sheet memakai `popover`, kecuali tema Gelap (ikut gelap).
+
+| Tema | `reader-bg` | `reader-fg` | Garis |
+| --- | --- | --- | --- |
+| Terang | `#fffdfc` | `#2b2226` | `#e4d8d8` |
+| Krem | `#f4e8d3` | `#3a2b20` | `#dccbaf` |
+| Gelap | `#1b1618` | `#cfc3c1` | `#3d3437` |
 
 ---
 
