@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 3 — Dashboard Pengelolaan
-**Terakhir selesai:** 19 Komentar (moderasi) (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 20 Pengaturan
-**Berikutnya:** 21 PWA & Polishing
+**Terakhir selesai:** 20 Pengaturan (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 21 PWA & Polishing
+**Berikutnya:** 22 Login Google & WhatsApp OTP (butuh kredensial eksternal)
 
 ---
 
@@ -42,7 +42,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 17 Genre & Paket Koin
 - [x] 18 Pembaca & Transaksi
 - [x] 19 Komentar (Moderasi)
-- [ ] 20 Pengaturan
+- [x] 20 Pengaturan
 
 ### Phase 4 — Penyelesaian Prototipe
 
@@ -150,5 +150,6 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (18) Pembaca anonim ditampilkan "Pembaca anonim" + "Perangkat #<6 karakter awal id>" (email placeholder Better Auth tidak pernah tampil). Admin tidak ikut daftar. Pembaca & transaksi: terbaru dulu, 50 baris per muat (`?tampil=`, maks 1000) — artboard Pembaca tidak punya tombol muat, ditambahkan karena pembaca anonim bisa ribuan. Saldo & jumlah bab dibuka diagregasi hanya untuk id di halaman itu.
 - 2026-12-23 — (18) Transaksi hanya baca. Saringan tipe lewat `?tipe=isi-koin|bonus-paket|bonus-harian|buka-bab|koreksi` (link, bukan state). Kolom waktu "Waktu (WIB)" — artboard menulis WITA, tetapi seluruh app memakai Asia/Jakarta (bonus harian, riwayat); konsisten WIB. Referensi dirangkai dari data ledger (bab/novel, bundel dari `note`, paket asal bonus lewat ref topup yang sama, order simulasi disingkat 8 karakter).
 - 2026-12-23 — (19) Moderasi: Setujui (→ `approved`), Sembunyikan (→ `hidden`), Hapus (DELETE permanen + dialog konfirmasi; komentar bukan catatan uang). Status bisa bolak-balik (tampil ↔ disembunyikan); tombol yang sama dengan status sekarang tidak ditampilkan. Tab = link `?tab=semua` (default Menunggu), terbaru dulu, 50 per muat. Waktu relatif dihitung di server lalu dikirim sebagai teks (hindari selisih hidrasi).
+- 2026-12-23 — (20) Pengaturan disimpan semua sekaligus (upsert per kunci dalam satu transaksi) setelah divalidasi `appSettingsSchema`; teks di-trim di server. Batas dipindah ke `SETTINGS_LIMITS` di `lib/settings.ts` (dipakai form & zod). Keterangan "butuh N hari untuk membuka satu bab" dan contoh diskon memakai `typicalChapterPrice()` (bukan 25 dari mock); diskon 0% = bundel tidak ditawarkan. Toast "Tersimpan…" tetap sampai ditutup atau isian diubah (sesuai artboard). Token baru `--shadow-toast`.
 - 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.

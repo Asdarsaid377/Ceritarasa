@@ -439,3 +439,10 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Pola kelas kunci:** tab link `-mb-px min-h-11 border-b-2 px-1 font-semibold` aktif `border-primary text-primary` dalam `nav -mt-2 flex gap-6 border-b`; daftar `ul rounded-xl border bg-card` item `-mb-px flex flex-wrap gap-4 border-b px-5 py-4.5` sampul `mini` w-9, isi `flex-[1_1_360px]` (nama `strong` + waktu `text-text-secondary` + badge Menunggu warning / Tampil success / Disembunyikan `bg-muted`), teks `text-[15px] leading-[23px] max-w-[46em]`; aksi Setujui `secondary xs`, Sembunyikan `outline xs`, Hapus `ghost xs text-destructive`; dialog hapus AlertDialog `max-w-120` kutipan “…” + catatan `flex-[1_1_100%]` + "Hapus komentar" destructive
 - **Catatan:** setelah aksi, `revalidatePath` memperbarui daftar, hitungan tab, dan badge sidebar
 
+### SettingsForm · SettingsContent
+- **Path:** components/dashboard/SettingsForm.tsx (client), components/dashboard/SettingsContent.tsx (server)
+- **Dipakai di:** app/dashboard/(panel)/pengaturan/page.tsx
+- **Referensi desain:** canvas → `DashPengaturan`, `DashPengaturanSimpan`
+- **Pola kelas kunci:** dua kolom `flex flex-wrap gap-8` (kiri `flex-[999_1_480px] gap-5`, kanan `aside` pratinjau `flex-[1_1_300px] max-w-85`); kartu `Section` `rounded-xl border bg-card px-6 pt-5 pb-6 gap-4.5` + `h2 text-base font-semibold`; textarea `compactField h-21 resize-y py-2.5`; angka `w-24` + satuan; peringatan gerbang mati `role=alert bg-warning-soft text-warning font-semibold`; pratinjau gerbang `rounded-xl bg-primary` judul `font-serif text-[42px] leading-12` + lembar `rounded-t-[20px] bg-popover`; toast `fixed right-6 bottom-6 bg-foreground text-card shadow-toast rounded-lg` + tombol Tutup
+- **Catatan:** tombol Simpan di header (submit form `contents`). Pratinjau meniru AgeGate (tombol `aria-hidden`)
+

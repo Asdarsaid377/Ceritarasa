@@ -1,5 +1,6 @@
 import "server-only";
 
+import { sql } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -25,3 +26,23 @@ export async function getAppSettings(): Promise<SettingsResult> {
     return { success: false, error: "Pengaturan aplikasi gagal dimuat" };
   }
 }
+
+// Simpan seluruh pengaturan dari dashboard (feature 20) dalam satu transaksi. Pemanggil wajib sudah lolos
+// requireAdmin() dan memvalidasi nilai dengan appSettingsSchema.
+export async function saveAppSettings(values: AppSettings): Promise<boolean> {
+  try {
+    await db.transaction(async (tx) => {
+      for (const [key, value] of Object.entries(values)) {
+        await tx
+          .insert(settings)
+          .values({ key, value })
+          .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: sql`now()` } });
+      }
+    });
+    return true;
+  } catch (error) {
+    console.error("[data/settings.saveAppSettings]", error);
+    return false;
+  }
+}
+
