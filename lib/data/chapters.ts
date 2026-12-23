@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -121,6 +121,28 @@ export async function getChapterForReader(
   } catch (error) {
     console.error("[data/chapters.getChapterForReader]", error);
     return { success: false, error: "Bab gagal dimuat" };
+  }
+}
+
+// Bab berbayar terbit yang belum dibuka pembaca — dasar penawaran "buka semua bab sisa" (bundel).
+// Gagal dimuat → null: sheet tetap bisa membuka satu bab tanpa pilihan bundel.
+export async function getLockedSummary(
+  readerId: string | null,
+  novelId: string,
+): Promise<{ count: number; coins: number } | null> {
+  try {
+    const [row] = await db
+      .select({
+        count: sql<number>`count(*)::int`,
+        coins: sql<number>`coalesce(sum(${chapters.price}), 0)::int`,
+      })
+      .from(chapters)
+      .leftJoin(unlocks, and(eq(unlocks.chapterId, chapters.id), eq(unlocks.readerId, readerId ?? "")))
+      .where(and(eq(chapters.novelId, novelId), eq(chapters.state, "published"), gt(chapters.price, 0), isNull(unlocks.chapterId)));
+    return { count: row?.count ?? 0, coins: row?.coins ?? 0 };
+  } catch (error) {
+    console.error("[data/chapters.getLockedSummary]", error);
+    return null;
   }
 }
 

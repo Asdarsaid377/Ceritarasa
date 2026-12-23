@@ -73,7 +73,7 @@ Tiga tema, masing-masing hanya dua warna; kontrol di halaman baca memakai dua wa
 | Krem (`sepia`) | `#f4e8d3` | `#3a2b20` | `#dccbaf` | `#8c7759` |
 | Gelap (`dark`) | `#1b1618` | `#cfc3c1` | `#3d3437` | `#85777a` |
 
-Cara pakai: pasang `data-reader-theme="light|sepia|dark"` pada pembungkus → kelas `bg-reader-bg`, `text-reader-fg`, `border-reader-line`, `ring-reader-edge` mengikuti tema. Sheet: `bg-reader-sheet`, `text-reader-sheet-fg`, `border-reader-sheet-edge`, CTA `bg-reader-cta` / `text-reader-cta-fg` (Terang/Krem = popover + primary; Gelap = `#282123` / `#dcd1cf` / tepi `#8f8184`, CTA terang di atas gelap). Warna tetap per tema untuk contoh tombol tema: `bg-reader-{light,sepia,dark}-bg` + `text-reader-{light,sepia,dark}-fg`. Overlay sheet: `bg-foreground/55`.
+Cara pakai: pasang `data-reader-theme="light|sepia|dark"` pada pembungkus → kelas `bg-reader-bg`, `text-reader-fg`, `border-reader-line`, `ring-reader-edge` mengikuti tema. Sheet: `bg-reader-sheet`, `text-reader-sheet-fg`, `border-reader-sheet-edge`, CTA `bg-reader-cta` / `text-reader-cta-fg` (Terang/Krem = popover + primary; Gelap = `#282123` / `#dcd1cf` / tepi `#8f8184`, CTA terang di atas gelap). Pilihan di sheet (buka bab): terpilih `bg-reader-sheet-selected` (Terang/Krem `primary-soft`, Gelap `#3b3134`), tidak bisa dipilih `bg-reader-sheet-muted` (Terang/Krem `muted`, Gelap `#211b1d`). Warna tetap per tema untuk contoh tombol tema: `bg-reader-{light,sepia,dark}-bg` + `text-reader-{light,sepia,dark}-fg`. Overlay sheet: `bg-foreground/55`.
 
 ---
 

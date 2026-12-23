@@ -12,7 +12,9 @@ import { StatusBadge } from "@/components/reader/StatusBadge";
 import { SynopsisText } from "@/components/reader/SynopsisText";
 import { buttonVariants } from "@/components/ui/button";
 import { getNovelDetail, type ChapterListItem } from "@/lib/data/catalog";
+import { getBalance, hasClaimedDailyBonus } from "@/lib/data/coins";
 import { getAppSettings } from "@/lib/data/settings";
+import { remainingCost } from "@/lib/pricing";
 import { getReader } from "@/lib/session";
 import { cn, formatNumber } from "@/lib/utils";
 
@@ -55,6 +57,13 @@ export async function NovelDetailContent({ params }: Props) {
   const hasChapters = chapters.length > 0;
   const lastRead = chapters.find((chapter) => chapter.id === novel.lastReadChapterId) ?? null;
   const startChapter = lastRead ?? chapters[0];
+  // Saldo & bonus harian hanya dibutuhkan sheet buka bab (ada bab terkunci)
+  const settings = settingsResult.data;
+  const hasLocked = remainingCost(chapters).lockedCount > 0;
+  const [balanceResult, bonusClaimed] = await Promise.all([
+    reader && hasLocked ? getBalance(reader.id) : Promise.resolve({ success: true as const, data: 0 }),
+    reader && hasLocked ? hasClaimedDailyBonus(reader.id) : Promise.resolve(false),
+  ]);
   const meta = [
     novel.genreName,
     hasChapters ? `${chapters.length} bab` : "Belum ada bab",
@@ -133,9 +142,13 @@ export async function NovelDetailContent({ params }: Props) {
         )}
 
         <CostSummary
+          novelId={novel.id}
+          novelTitle={novel.title}
           chapters={chapters}
-          discountPercent={settingsResult.data.bundle_discount_percent}
+          discountPercent={settings.bundle_discount_percent}
           rupiahRate={novel.rupiahRate}
+          balance={balanceResult.success ? balanceResult.data : 0}
+          dailyBonus={{ coins: settings.daily_bonus_coins, available: settings.daily_bonus_coins > 0 && !bonusClaimed }}
         />
 
         <section className="flex flex-col gap-3">

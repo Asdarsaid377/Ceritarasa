@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { recordReadingEventAction, saveProgressAction } from "@/actions/chapters";
 import { FONT_SIZE_CLASS, ReadingSettingsSheet } from "@/components/reader/ReadingSettingsSheet";
-import { READING_PREFS_COOKIE, serializeReadingPrefs, type ReadingPrefs } from "@/lib/reading-prefs";
+import { READING_PREFS_COOKIE, serializeReadingPrefs, type ReaderTheme, type ReadingPrefs } from "@/lib/reading-prefs";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -23,6 +23,23 @@ type Props = {
   preview: string;
   children: ReactNode;
 };
+
+type UnlockNotice = { chapterId: string; title: string; detail: string };
+
+type ReadingRoomContextValue = {
+  theme: ReaderTheme;
+  notice: UnlockNotice | null;
+  // Dipanggil sheet buka bab setelah berhasil, sebelum halaman dimuat ulang dari server
+  announceUnlock: (notice: UnlockNotice) => void;
+};
+
+const ReadingRoomContext = createContext<ReadingRoomContextValue | null>(null);
+
+export function useReadingRoom(): ReadingRoomContextValue {
+  const value = useContext(ReadingRoomContext);
+  if (!value) throw new Error("useReadingRoom dipakai di luar ReadingRoom");
+  return value;
+}
 
 const SAVE_DELAY_MS = 1000;
 const FINISH_RATIO = 0.97;
@@ -55,6 +72,7 @@ export function ReadingRoom({
   const [prefs, setPrefs] = useState(initialPrefs);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [percent, setPercent] = useState(0);
+  const [notice, setNotice] = useState<UnlockNotice | null>(null);
   // Penanda per bab agar event & pemulihan posisi tidak terulang (mis. efek ganda StrictMode)
   const rootRef = useRef<HTMLDivElement>(null);
   const trackedRef = useRef<string | null>(null);
@@ -66,10 +84,17 @@ export function ReadingRoom({
     document.cookie = `${READING_PREFS_COOKIE}=${serializeReadingPrefs(next)}; path=/; max-age=31536000; samesite=lax`;
   }
 
-  // Sekali per bab: catat event lihat / layar buka bab, dan tandai bab ini sebagai terakhir dibaca
+  function announceUnlock(next: UnlockNotice) {
+    setNotice(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // Sekali per bab per status: catat event lihat / layar buka bab, dan tandai bab ini sebagai terakhir dibaca.
+  // Bab yang baru dibuka (terkunci → terbaca) tercatat lagi sebagai chapter_view.
   useEffect(() => {
-    if (!hasSession || trackedRef.current === chapterId) return;
-    trackedRef.current = chapterId;
+    const key = `${chapterId}:${readable}`;
+    if (!hasSession || trackedRef.current === key) return;
+    trackedRef.current = key;
     void recordReadingEventAction({ chapterId, type: readable ? "chapter_view" : "unlock_prompt" });
     if (readable) void saveProgressAction({ chapterId, position: initialPosition });
   }, [chapterId, readable, hasSession, initialPosition]);
@@ -156,7 +181,7 @@ export function ReadingRoom({
           </button>
         </div>
       </header>
-      {children}
+      <ReadingRoomContext value={{ theme: prefs.theme, notice, announceUnlock }}>{children}</ReadingRoomContext>
       <ReadingSettingsSheet
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
@@ -164,6 +189,23 @@ export function ReadingRoom({
         onChange={updatePrefs}
         preview={preview}
       />
+    </div>
+  );
+}
+
+// Kabar "Bab N terbuka" di atas isi bab yang baru dibuka. Referensi: canvas → BabTerbuka.
+export function UnlockNoticeBanner({ chapterId }: { chapterId: string }) {
+  const { notice } = useReadingRoom();
+  if (!notice || notice.chapterId !== chapterId) return null;
+  return (
+    <div
+      role="status"
+      className="mb-6 flex items-center gap-2.5 rounded-lg px-3.5 py-3 text-sm leading-5 ring-1 ring-reader-line ring-inset animate-in fade-in-20 duration-500 motion-reduce:animate-none"
+    >
+      <Check aria-hidden="true" strokeWidth={1.8} className="size-5 flex-none" />
+      <span>
+        <strong className="font-semibold">{notice.title}</strong> {notice.detail}
+      </span>
     </div>
   );
 }

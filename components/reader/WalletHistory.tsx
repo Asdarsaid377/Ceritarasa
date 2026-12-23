@@ -26,8 +26,15 @@ function describe(entry: LedgerEntry): { title: string; detail: string; reason: 
       if (entry.chapterNo !== null) {
         return { title: `Buka bab ${entry.chapterNo}`, detail: `${entry.novelTitle} · ${day}`, reason: null };
       }
-      // Bundel: note = "<n> bab · <judul novel>" (ditulis transaksi buka bundel)
-      return { title: entry.note ? `Buka ${entry.note.split(" · ")[0]}` : "Buka bab", detail: [entry.note?.split(" · ")[1], day].filter(Boolean).join(" · "), reason: null };
+      {
+        // Bundel: note = "<n> bab · <judul novel>" (ditulis unlockChapters); judul boleh mengandung " · "
+        const [count, ...title] = entry.note?.split(" · ") ?? [];
+        return {
+          title: count ? `Buka ${count}` : "Buka bab",
+          detail: [title.join(" · "), day].filter(Boolean).join(" · "),
+          reason: null,
+        };
+      }
     case "adjustment":
       return { title: "Koreksi saldo", detail: day, reason: entry.note ? `Alasan: ${entry.note}` : null };
   }

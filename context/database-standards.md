@@ -137,6 +137,8 @@ Aturan:
 
 Bundel: total harga bab sisa × (1 − `bundle_discount_percent` dari settings), dibulatkan ke bawah; `price_paid` per bab dibagi proporsional (sisa pembulatan ke bab terakhir) agar jumlahnya sama dengan koin terpotong.
 
+**Implementasi (feature 10):** `unlockChapters()` di `lib/data/coins.ts` (kunci baris lewat Drizzle `.for("update")`), aturan bundel & pembagian di `lib/pricing.ts` (`bundleOffer`, `splitBundlePrice`, diuji). "Bab sisa" = semua bab berbayar terbit novel itu yang belum dibuka (bukan hanya setelah bab yang sedang dibaca); bundel hanya untuk ≥ 2 bab dan diskon > 0. Client mengirim `expectedCoins` (harga yang dikonfirmasi); bila harga/isi bundel berubah → `PRICE_CHANGED`, tidak ada potongan. Bundel: `note` ledger = `"<n> bab · <judul novel>"` (dibaca riwayat Dompet). Transaksi juga mencatat `reading_events` type `unlock` per bab. Uji paralel di lokal memakai PGlite (satu koneksi, transaksi otomatis berurutan) — **ulangi uji dua permintaan paralel di PostgreSQL sungguhan** sebelum rilis tertutup.
+
 **Bonus harian**: ledger type `daily_bonus`, `ref` = tanggal `YYYY-MM-DD` zona `Asia/Jakarta`. Constraint unik `(reader_id, type, ref)` menjamin sekali sehari.
 
 **Imutabilitas**: migration custom menambahkan trigger yang menolak `UPDATE`, `DELETE`, dan `TRUNCATE` pada `coin_ledger` dan `unlocks` (`0001_ledger_immutability.sql`). Koreksi saldo dari dashboard = insert baris `adjustment` dengan catatan alasan.

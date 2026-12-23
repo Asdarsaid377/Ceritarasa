@@ -209,7 +209,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** NovelDetailContent
 - **Referensi desain:** canvas → `DetailNovel`, `DetailLanjut` (section "Biaya sisa cerita")
 - **Pola kelas kunci:** `section aria-label="Biaya sisa cerita"` `flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4`; baris bundel `border-t border-border pt-3.5`, badge `bg-success-soft text-success` "Hemat N%"; rupiah `text-sm text-text-secondary`
-- **Catatan:** angka dari `lib/pricing.ts`. Tidak tampil bila 0 bab terkunci; bundel hanya bila ≥2 bab dan diskon > 0; rupiah hanya bila ada paket aktif. Tombol "Buka N bab sekaligus" menyusul feature 10
+- **Catatan:** client sejak feature 10. Angka dari `lib/pricing.ts` (`bundleOffer`). Tidak tampil bila 0 bab terkunci; bundel hanya bila ≥2 bab dan diskon > 0; rupiah hanya bila ada paket aktif. Tombol `Button variant=secondary w-full` "Buka N bab sekaligus" membuka `UnlockSheet` (tema terang, satu pilihan bundel, judul "N bab terkunci" — turunan artboard `BukaBab`, tidak ada artboard khusus). Setelah berhasil: kabar `role=status rounded-lg bg-success-soft text-success` + Check di tempat ringkasan
 
 ### ChapterList
 - **Path:** components/reader/ChapterList.tsx
@@ -250,7 +250,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/baca/[novelSlug]/[no]/page.tsx (dalam Suspense)
 - **Referensi desain:** canvas → `BacaTerang` (terbaca), `BabTerkunci` (terkunci)
 - **Pola kelas kunci:** main `relative px-5.5 pt-7 pb-9`; article `data-chapter-text flex flex-col gap-[1em] font-serif text-(length:--reader-font-size) leading-[1.75]`, label bab `font-sans text-sm font-medium opacity-80`, h1 `font-serif text-[26px] leading-[34px]`; cuplikan `[mask-image:linear-gradient(to_bottom,black_25%,transparent_98%)]`; panel terkunci `rounded-xl p-5 ring-1 ring-reader-edge ring-inset`; disclaimer `border-t border-reader-line pt-5 text-[13px] opacity-80`; tombol bab = Link `cn(buttonVariants(...))` dengan `border-reader-edge text-reader-fg` / `bg-reader-fg text-reader-bg`
-- **Catatan:** isi hanya dari `getChapterForReader`. Tombol "Buka bab ini" `disabled` sampai feature 10. Nomor bab di URL harus bilangan bulat kanonik (`01`, `abc` → not found)
+- **Catatan:** isi hanya dari `getChapterForReader`. Panel terkunci memuat `ChapterUnlock` (saldo, penawaran bundel dari `getLockedSummary`, status bonus harian); bab terbaca diawali `UnlockNoticeBanner`. Nomor bab di URL harus bilangan bulat kanonik (`01`, `abc` → not found)
 
 ### ReadingSkeleton
 - **Path:** components/reader/ReadingSkeleton.tsx
@@ -277,3 +277,24 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/dompet/page.tsx (dalam Suspense)
 - **Referensi desain:** canvas → `Dompet`
 - **Catatan:** server; `getWallet(readerId)` + `getAppSettings()` (jumlah bonus harian)
+
+### UnlockSheet
+- **Path:** components/reader/UnlockSheet.tsx
+- **Dipakai di:** ChapterUnlock (ruang baca), CostSummary (Detail)
+- **Referensi desain:** canvas → `BukaBab`, `BukaBabKurang`, `BabTerbuka`
+- **Pola kelas kunci:** base-ui Dialog dengan `SHEET_BACKDROP_CLASS`/`SHEET_POPUP_CLASS`/`SHEET_HANDLE_CLASS` + `data-reader-theme`; nama novel `text-sm opacity-80`, judul `Dialog.Title font-serif text-xl font-semibold`; pilihan `label flex gap-3 rounded-lg p-3.5` — terpilih `bg-reader-sheet-selected ring-2 ring-reader-cta ring-inset`, biasa `ring-1 ring-reader-sheet-edge ring-inset`, tak terjangkau `bg-reader-sheet-muted cursor-not-allowed`; radio asli `size-5 accent-reader-cta`; badge `h-6 rounded-sm px-2 text-xs font-semibold` (Hemat `bg-success-soft text-success`, Kurang `bg-warning-soft text-warning`); harga bundel `<s>` harga penuh; `dl grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm`; CTA `bg-reader-cta text-reader-cta-fg`, "Nanti saja" ghost `text-reader-cta`; galat `role=alert rounded-lg bg-destructive-soft text-destructive`
+- **Catatan:** client. Pilihan = `UnlockChoice[]` (bab / bundel). Saldo kurang untuk pilihan termurah → blok `role=status` "Saldo kurang N koin" + saran (bonus cukup / bonus + isi koin / isi koin saja) dan Link ke `/dompet` ("Ambil bonus harian" hanya bila bonus tersedia). Mengirim `expectedCoins`; penjaga ketukan ganda lewat ref; `router.refresh()` setelah berhasil
+
+### ChapterUnlock
+- **Path:** components/reader/ChapterUnlock.tsx
+- **Dipakai di:** ReadingContent (panel bab terkunci)
+- **Referensi desain:** canvas → `BabTerkunci`, `BukaBab`
+- **Pola kelas kunci:** tombol `Button w-full bg-reader-fg text-reader-bg enabled:hover:bg-reader-fg/90` "Buka bab ini"
+- **Catatan:** client; tema & `announceUnlock` dari `useReadingRoom()`. Kabar: "Bab N terbuka." / "K bab terbuka." / "Bab N sudah terbuka." + "Saldo kamu X koin."
+
+### UnlockNoticeBanner (di ReadingRoom.tsx)
+- **Path:** components/reader/ReadingRoom.tsx (ekspor `UnlockNoticeBanner`, `useReadingRoom`)
+- **Dipakai di:** ReadingContent (awal `main`, bab terbaca)
+- **Referensi desain:** canvas → `BabTerbuka`
+- **Pola kelas kunci:** `role=status mb-6 flex items-center gap-2.5 rounded-lg px-3.5 py-3 text-sm ring-1 ring-reader-line ring-inset animate-in fade-in-20 duration-500`, ikon Check `size-5`, judul `strong font-semibold`
+- **Catatan:** state kabar disimpan di ReadingRoom (bertahan saat `router.refresh()` mengganti isi bab dari terkunci ke terbaca)

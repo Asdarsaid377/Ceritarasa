@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { bundlePrice, coinsToRupiah, remainingCost, roundForDisplay, rupiahPerCoinRange } from "@/lib/pricing";
+import {
+  bundleOffer,
+  bundlePrice,
+  coinsToRupiah,
+  remainingCost,
+  roundForDisplay,
+  rupiahPerCoinRange,
+  splitBundlePrice,
+} from "@/lib/pricing";
 
 // Paket awal dari PRD (project-overview → Angka awal)
 const PRD_PACKAGES = [
@@ -98,5 +106,44 @@ describe("bundlePrice", () => {
 
   it("diskon 0% = harga penuh", () => {
     expect(bundlePrice(100, 0)).toBe(100);
+  });
+});
+
+describe("bundleOffer", () => {
+  it("contoh desain: 4 bab × 25, diskon 20% → 80", () => {
+    expect(bundleOffer(4, 100, 20)).toBe(80);
+  });
+
+  it("satu bab sisa atau diskon 0 → tidak ada bundel", () => {
+    expect(bundleOffer(1, 25, 20)).toBeNull();
+    expect(bundleOffer(4, 100, 0)).toBeNull();
+  });
+});
+
+describe("splitBundlePrice", () => {
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+  it("harga sama, habis dibagi", () => {
+    expect(splitBundlePrice([25, 25, 25, 25], 80)).toEqual([20, 20, 20, 20]);
+  });
+
+  it("sisa pembulatan ke bab terakhir", () => {
+    // 3 × 25 = 75, diskon 15% → 63: tepat 21 tiap bab
+    expect(splitBundlePrice([25, 25, 25], 63)).toEqual([21, 21, 21]);
+    // 25 + 30 + 40 = 95, diskon 20% → 76: floor(20) 20, floor(24) 24, sisa 32
+    expect(splitBundlePrice([25, 30, 40], 76)).toEqual([20, 24, 32]);
+    // 3 × 7 = 21, diskon 15% → 17: floor(5,67) = 5, 5, sisa 7
+    expect(splitBundlePrice([7, 7, 7], 17)).toEqual([5, 5, 7]);
+  });
+
+  it("jumlah selalu sama dengan harga bundel dan tidak ada yang negatif", () => {
+    for (const prices of [[1, 1, 1], [3, 50, 7, 12], [99, 1], [25, 25, 25, 25, 25, 25, 25]]) {
+      for (const discount of [5, 15, 33, 90]) {
+        const total = bundlePrice(sum(prices), discount);
+        const shares = splitBundlePrice(prices, total);
+        expect(sum(shares)).toBe(total);
+        expect(shares.every((share) => share >= 0)).toBe(true);
+      }
+    }
   });
 });

@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 09 Dompet (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 10 Buka Bab
-**Berikutnya:** 11 Rak Saya
+**Terakhir selesai:** 10 Buka Bab (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 11 Rak Saya
+**Berikutnya:** 12 Komentar
 
 ---
 
@@ -29,7 +29,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 07 Detail Novel
 - [x] 08 Ruang Baca & Gate Bab
 - [x] 09 Dompet
-- [ ] 10 Buka Bab
+- [x] 10 Buka Bab
 - [ ] 11 Rak Saya
 - [ ] 12 Komentar
 
@@ -126,3 +126,7 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (09) Pembelian paket di prototipe = simulasi: baris `topup` dengan `ref = sim:<uuid>` dan catatan "Pembelian simulasi (prototipe)", ditambah baris `package_bonus` bila paket berbonus; pita "Mode prototipe" di header Dompet. Diganti alur QRIS di feature 24.
 - 2026-12-23 — (09) Bonus harian idempoten lewat indeks unik ledger `(reader_id, type, ref)` dengan `ref` = tanggal Asia/Jakarta (`lib/dates.ts`, file baru, dicatat di architecture); klaim ganda/paralel → "Bonus hari ini sudah diambil.". `daily_bonus_coins = 0` menyembunyikan tombol bonus.
 - 2026-12-23 — (09) "1 bab = N koin" di kartu saldo memakai harga bab berbayar terbit yang paling sering dipakai — harga bab bisa berbeda per bab, tidak ada satu harga global.
+- 2026-12-23 — (10) Konfirmasi buka bab membawa `expectedCoins` (harga yang dilihat pembaca); server menolak dengan "Harga sudah berubah" bila harga/isi bundel berbeda — pembaca tidak pernah terpotong lebih dari angka yang ia setujui.
+- 2026-12-23 — (10) "Semua bab sisa" = semua bab berbayar terbit yang belum dibuka (termasuk sebelum bab yang sedang dibaca), sama dengan ringkasan di Detail. Satu aturan `bundleOffer` dipakai UI dan transaksi.
+- 2026-12-23 — (10) Tombol "Buka N bab sekaligus" di Detail membuka sheet yang sama dengan satu pilihan bundel (tanpa artboard khusus, diturunkan dari `BukaBab`); setelah berhasil pembaca tetap di Detail dengan kabar sukses.
+- 2026-12-23 — (10) Uji dua permintaan paralel berjalan di PGlite (satu koneksi) — wajib diulang di PostgreSQL sungguhan (Docker) sebelum rilis tertutup.

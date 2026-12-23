@@ -1,5 +1,5 @@
 // Perhitungan harga koin ↔ rupiah untuk tampilan pembaca. Fungsi murni (tanpa DB), diuji di pricing.test.ts.
-// Pemotongan koin yang sesungguhnya terjadi di transaksi buka bab (feature 10), bukan di sini.
+// Pemotongan koin yang sesungguhnya terjadi di transaksi buka bab (lib/data/coins.ts unlockChapters).
 
 export type PricedPackage = {
   coins: number;
@@ -45,4 +45,23 @@ export function remainingCost(chapters: PricedChapter[]): { lockedCount: number;
 // Harga bundel semua bab sisa: total × (1 − diskon%), dibulatkan ke bawah (aturan di database-standards.md)
 export function bundlePrice(totalCoins: number, discountPercent: number): number {
   return Math.floor((totalCoins * (100 - discountPercent)) / 100);
+}
+
+// Penawaran bundel: hanya untuk 2 bab sisa atau lebih dan bila diskon diaktifkan. null = tidak ada bundel.
+// Aturan yang sama dipakai tampilan (CostSummary, sheet buka bab) dan transaksi di server.
+export function bundleOffer(lockedCount: number, totalCoins: number, discountPercent: number): number | null {
+  if (lockedCount < 2 || discountPercent <= 0) return null;
+  return bundlePrice(totalCoins, discountPercent);
+}
+
+// Bagi harga bundel ke tiap bab (unlocks.price_paid) sebanding harga bab, dibulatkan ke bawah;
+// sisa pembulatan masuk ke bab terakhir sehingga jumlahnya tepat sama dengan koin yang terpotong.
+export function splitBundlePrice(prices: number[], bundleCoins: number): number[] {
+  const total = prices.reduce((sum, price) => sum + price, 0);
+  if (prices.length === 0) return [];
+  if (total <= 0) return prices.map((_, index) => (index === prices.length - 1 ? bundleCoins : 0));
+  const shares = prices.map((price) => Math.floor((price * bundleCoins) / total));
+  const assigned = shares.slice(0, -1).reduce((sum, share) => sum + share, 0);
+  shares[shares.length - 1] = bundleCoins - assigned;
+  return shares;
 }

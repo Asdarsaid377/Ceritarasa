@@ -56,6 +56,7 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 - **Pola standar di project ini:** `next.config.ts` dari scaffold mengaktifkan `cacheComponents: true` dan `partialPrefetching: true` — data dinamis harus mengikuti aturan Cache Components (`use cache` / `<Suspense>`); baca `node_modules/next/dist/docs/app/api-reference/config/next-config-js/cacheComponents.md` sebelum feature pertama yang fetch data
 - **Gotcha:**
   - Dokumentasi resmi versi terpasang ada di `node_modules/next/dist/docs/` — rujuk ini sebelum memakai API (lihat `AGENTS.md`, file ini ditulis ulang otomatis oleh `next dev`)
+  - React 19: context dipasang langsung `<MyContext value={…}>` (tanpa `.Provider`) — dipakai `ReadingRoom`
   - Type global `LayoutProps<"/">` / `PageProps<"/route">` di-generate ke `.next/types` → `npm run typecheck` menjalankan `next typegen` dulu
   - Validasi Instant Navigation (dev) mencatat "Error: Route … Could not validate that a segment …" bila layout tidak merender `children` (mis. gerbang usia). Itu insight, bukan galat build; opt-out per segmen: `export const instant = false` (docs: `messages/instant-navigation-validation.md`)
   - **Halaman yang pernah dikunjungi tetap di DOM (tersembunyi lewat React `<Activity>`)** saat navigasi client (Cache Components). Akibatnya: `document.querySelector` bisa menemukan elemen halaman lain → selalu cari di dalam ref milik komponen; `id` statis bisa ganda → pakai `useId()`; selector CSS `:has()` di layout ikut cocok dengan halaman tersembunyi; di Playwright pakai `:visible`. Efek di halaman tersembunyi dibersihkan (cleanup) dan dijalankan lagi saat kembali
@@ -109,6 +110,6 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 
 ### @base-ui/react (1.10.0) — Dialog
 
-- **Dipakai untuk:** bottom sheet ruang baca (`ReadingSettingsSheet`), nanti sheet buka bab (feature 10)
+- **Dipakai untuk:** bottom sheet ruang baca (`ReadingSettingsSheet`) dan sheet buka bab (`UnlockSheet`); kelas sheet bersama diekspor dari `ReadingSettingsSheet` (`SHEET_POPUP_CLASS` dkk.)
 - **Pola standar di project ini:** `Dialog.Root open/onOpenChange` → `Dialog.Portal` → `Dialog.Backdrop` + `Dialog.Popup` (ditata sebagai sheet bawah: `fixed inset-x-0 bottom-0 max-w-120 rounded-t-2xl`), `Dialog.Title`, `Dialog.Close`. Animasi lewat `data-starting-style:` / `data-ending-style:`. Docs: `node_modules/@base-ui/react/docs/react/components/dialog.md`
 - **Gotcha:** popup di-portal ke `body` — atribut/variabel CSS dari pembungkus halaman (mis. `data-reader-theme`) tidak ikut; pasang ulang di `Dialog.Popup`. Komponen `Drawer` (geser untuk menutup) ada, tetapi lebih kompleks; belum dipakai

@@ -37,6 +37,15 @@ export const FONT_SIZE_CLASS: Record<ReaderFontSize, string> = {
   24: "[--reader-font-size:24px]",
 };
 
+// Bottom sheet bertema baca (dipakai juga UnlockSheet). Di-portal ke body → pasang data-reader-theme di popup.
+export const SHEET_BACKDROP_CLASS =
+  "fixed inset-0 z-20 bg-foreground/55 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none";
+export const SHEET_POPUP_CLASS = cn(
+  "fixed inset-x-0 bottom-0 z-20 mx-auto flex max-h-[92dvh] w-full max-w-120 flex-col gap-4.5 overflow-y-auto rounded-t-2xl bg-reader-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-reader-sheet-fg outline-none",
+  "transition-transform duration-240 ease-out data-ending-style:translate-y-full data-starting-style:translate-y-6 motion-reduce:transition-none",
+);
+export const SHEET_HANDLE_CLASS = "h-1 w-9 self-center rounded-full bg-reader-sheet-edge";
+
 // Sheet "Tampilan baca": ukuran huruf + tema. Di-portal ke body, jadi atribut tema dipasang di popup.
 // Referensi: canvas → BacaPengaturan (dan BacaTerang/Krem/Gelap, state sheet).
 export function ReadingSettingsSheet({ open, onOpenChange, prefs, onChange, preview }: Props) {
@@ -50,15 +59,9 @@ export function ReadingSettingsSheet({ open, onOpenChange, prefs, onChange, prev
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-20 bg-foreground/55 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
-        <Dialog.Popup
-          data-reader-theme={prefs.theme}
-          className={cn(
-            "fixed inset-x-0 bottom-0 z-20 mx-auto flex max-h-[92dvh] w-full max-w-120 flex-col gap-4.5 overflow-y-auto rounded-t-2xl bg-reader-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-reader-sheet-fg outline-none",
-            "transition-transform duration-240 ease-out data-ending-style:translate-y-full data-starting-style:translate-y-6 motion-reduce:transition-none",
-          )}
-        >
-          <div aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-reader-sheet-edge" />
+        <Dialog.Backdrop className={SHEET_BACKDROP_CLASS} />
+        <Dialog.Popup data-reader-theme={prefs.theme} className={SHEET_POPUP_CLASS}>
+          <div aria-hidden="true" className={SHEET_HANDLE_CLASS} />
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-xl leading-7 font-semibold">Tampilan baca</Dialog.Title>
             <Dialog.Close

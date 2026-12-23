@@ -3,13 +3,14 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ReadingRoom } from "@/components/reader/ReadingRoom";
+import { ChapterUnlock } from "@/components/reader/ChapterUnlock";
+import { ReadingRoom, UnlockNoticeBanner } from "@/components/reader/ReadingRoom";
 import { ReloadButton } from "@/components/reader/ReloadButton";
 import { buttonVariants } from "@/components/ui/button";
-import { getChapterForReader, type NeighborChapter } from "@/lib/data/chapters";
-import { getBalance, getRupiahRate } from "@/lib/data/coins";
+import { getChapterForReader, getLockedSummary, type NeighborChapter } from "@/lib/data/chapters";
+import { getBalance, getRupiahRate, hasClaimedDailyBonus } from "@/lib/data/coins";
 import { getAppSettings } from "@/lib/data/settings";
-import { coinsToRupiah, type RupiahRange } from "@/lib/pricing";
+import { bundleOffer, coinsToRupiah, type RupiahRange } from "@/lib/pricing";
 import { parseReadingPrefs, READING_PREFS_COOKIE } from "@/lib/reading-prefs";
 import { getReader } from "@/lib/session";
 import { cn, formatCoins, formatRupiahRange } from "@/lib/utils";
@@ -83,10 +84,24 @@ export async function ReadingContent({ params }: Props) {
   const chapterHref = (target: { no: number }) => `/baca/${novel.slug}/${target.no}`;
   const disclaimer = settingsResult.success ? settingsResult.data.chapter_disclaimer : "";
 
+  // Bab terkunci: saldo, penawaran bundel (semua bab sisa), dan status bonus harian untuk sheet buka bab
   let balance = 0;
-  if (data.locked && reader) {
-    const balanceResult = await getBalance(reader.id);
+  let bundle: { novelId: string; count: number; fullCoins: number; coins: number; discountPercent: number } | null = null;
+  let bonusAvailable = false;
+  const settings = settingsResult.success ? settingsResult.data : null;
+  if (data.locked) {
+    const [balanceResult, locked, bonusClaimed] = await Promise.all([
+      reader ? getBalance(reader.id) : Promise.resolve({ success: true as const, data: 0 }),
+      getLockedSummary(reader?.id ?? null, novel.id),
+      reader ? hasClaimedDailyBonus(reader.id) : Promise.resolve(false),
+    ]);
     balance = balanceResult.success ? balanceResult.data : 0;
+    const discountPercent = settings?.bundle_discount_percent ?? 0;
+    const offer = locked ? bundleOffer(locked.count, locked.coins, discountPercent) : null;
+    if (locked && offer !== null) {
+      bundle = { novelId: novel.id, count: locked.count, fullCoins: locked.coins, coins: offer, discountPercent };
+    }
+    bonusAvailable = (settings?.daily_bonus_coins ?? 0) > 0 && !bonusClaimed;
   }
 
   return (
@@ -102,6 +117,7 @@ export async function ReadingContent({ params }: Props) {
       preview={firstSentence(paragraphs)}
     >
       <main className="relative flex flex-1 flex-col px-5.5 pt-7 pb-9">
+        {!data.locked && <UnlockNoticeBanner chapterId={chapter.id} />}
         <article
           data-chapter-text
           className="flex flex-col gap-[1em] font-serif text-(length:--reader-font-size) leading-[1.75]"
@@ -141,14 +157,14 @@ export async function ReadingContent({ params }: Props) {
                   <p className="mt-1 text-sm leading-5 opacity-80">Saldo kamu {formatCoins(balance)}</p>
                 </div>
               </div>
-              {/* Transaksi buka bab dibangun di feature 10 */}
-              <button
-                type="button"
-                disabled
-                className={cn(buttonVariants(), "w-full bg-reader-fg text-reader-bg")}
-              >
-                Buka bab ini
-              </button>
+              <ChapterUnlock
+                novelTitle={novel.title}
+                chapter={chapter}
+                bundle={bundle}
+                balance={balance}
+                rupiahRate={rupiahRate}
+                dailyBonus={{ coins: settings?.daily_bonus_coins ?? 0, available: bonusAvailable }}
+              />
               <p className="text-[13px] leading-5 text-pretty opacity-80">
                 Sekali dibuka, bab ini bisa kamu baca ulang kapan saja.
               </p>

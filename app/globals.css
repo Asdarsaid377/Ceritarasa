@@ -71,6 +71,8 @@
   --reader-dark-sheet: #282123;
   --reader-dark-sheet-fg: #dcd1cf;
   --reader-dark-sheet-edge: #8f8184;
+  --reader-dark-sheet-selected: #3b3134;
+  --reader-dark-sheet-muted: #211b1d;
 }
 
 /* Tema aktif ruang baca → token reader-* (dipasang di ruang baca dan di sheet yang di-portal ke body) */
@@ -81,6 +83,8 @@
   --reader-sheet-edge: var(--input);
   --reader-cta: var(--primary);
   --reader-cta-fg: var(--primary-foreground);
+  --reader-sheet-selected: var(--primary-soft);
+  --reader-sheet-muted: var(--muted);
 }
 [data-reader-theme="light"] {
   --reader-bg: var(--reader-light-bg);
@@ -104,6 +108,8 @@
   --reader-sheet-edge: var(--reader-dark-sheet-edge);
   --reader-cta: var(--reader-dark-sheet-fg);
   --reader-cta-fg: var(--reader-dark-bg);
+  --reader-sheet-selected: var(--reader-dark-sheet-selected);
+  --reader-sheet-muted: var(--reader-dark-sheet-muted);
 }
 
 @theme inline {
@@ -159,6 +165,8 @@
   --color-reader-sheet-edge: var(--reader-sheet-edge);
   --color-reader-cta: var(--reader-cta);
   --color-reader-cta-fg: var(--reader-cta-fg);
+  --color-reader-sheet-selected: var(--reader-sheet-selected);
+  --color-reader-sheet-muted: var(--reader-sheet-muted);
   /* Ruang baca — warna tetap per tema (contoh tombol tema, latar luar kolom di desktop) */
   --color-reader-light-bg: var(--reader-light-bg);
   --color-reader-light-fg: var(--reader-light-fg);
