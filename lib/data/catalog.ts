@@ -1,10 +1,11 @@
 import "server-only";
 
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { connection } from "next/server";
+import { z } from "zod";
 
 import { db } from "@/db";
-import { banners, novels, shelves } from "@/db/schema";
+import { banners, genres, novels, shelves } from "@/db/schema";
 
 // Data minimal untuk kartu novel di rak/grid — tanpa sinopsis atau isi bab
 export type NovelCardData = {
@@ -83,5 +84,79 @@ export async function getHomeContent(): Promise<HomeContentResult> {
   } catch (error) {
     console.error("[data/catalog.getHomeContent]", error);
     return { success: false, error: "Beranda gagal dimuat" };
+  }
+}
+
+export type Genre = { id: string; name: string };
+
+export type ExploreNovel = NovelCardData & {
+  genreName: string | null;
+  tags: string[];
+};
+
+export type ExploreFilters = {
+  q: string;
+  genreId: string | null;
+};
+
+type ExploreResult =
+  | { success: true; data: { genres: Genre[]; activeGenreId: string | null; novels: ExploreNovel[] } }
+  | { success: false; error: string };
+
+// Batas hasil agar query tetap ringan; katalog rilis tertutup jauh di bawah angka ini
+const EXPLORE_LIMIT = 100;
+
+const firstValue = (value: unknown) => (Array.isArray(value) ? value[0] : value);
+
+// Search params Jelajah dari URL (input tak tepercaya): nilai salah → diabaikan, bukan error
+const exploreParamsSchema = z.object({
+  q: z.preprocess(firstValue, z.string().trim().max(100).catch("")).default(""),
+  genre: z.preprocess(firstValue, z.uuid().nullable().catch(null)).default(null),
+});
+
+export function parseExploreParams(params: Record<string, string | string[] | undefined>): ExploreFilters {
+  const parsed = exploreParamsSchema.parse(params);
+  return { q: parsed.q, genreId: parsed.genre };
+}
+
+// % _ \ dalam kata kunci dicari sebagai huruf biasa, bukan wildcard LIKE
+function containsPattern(keyword: string): string {
+  return `%${keyword.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
+// Jelajah: genre urut `sort` + novel tampil yang judul ATAU salah satu tag-nya memuat kata kunci
+// (tanpa beda huruf besar/kecil), difilter genre. Genre yang tidak dikenal diabaikan (= Semua).
+export async function searchNovels(filters: ExploreFilters): Promise<ExploreResult> {
+  await connection();
+  try {
+    const genreRows = await db
+      .select({ id: genres.id, name: genres.name })
+      .from(genres)
+      .orderBy(asc(genres.sort), asc(genres.name));
+    const activeGenreId = genreRows.some((genre) => genre.id === filters.genreId) ? filters.genreId : null;
+
+    const conditions: SQL[] = [eq(novels.visible, true)];
+    if (activeGenreId) conditions.push(eq(novels.genreId, activeGenreId));
+    if (filters.q) {
+      const pattern = containsPattern(filters.q);
+      const keywordMatch = or(
+        ilike(novels.title, pattern),
+        sql`exists (select 1 from unnest(${novels.tags}) as tag where tag ilike ${pattern})`,
+      );
+      if (keywordMatch) conditions.push(keywordMatch);
+    }
+
+    const novelRows = await db
+      .select({ ...novelCardColumns, genreName: genres.name, tags: novels.tags })
+      .from(novels)
+      .leftJoin(genres, eq(novels.genreId, genres.id))
+      .where(and(...conditions))
+      .orderBy(asc(novels.title))
+      .limit(EXPLORE_LIMIT);
+
+    return { success: true, data: { genres: genreRows, activeGenreId, novels: novelRows } };
+  } catch (error) {
+    console.error("[data/catalog.searchNovels]", error);
+    return { success: false, error: "Jelajah gagal dimuat" };
   }
 }

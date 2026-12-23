@@ -96,23 +96,23 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### AgeBadge
 - **Path:** components/reader/AgeBadge.tsx
-- **Dipakai di:** NovelCard, BannerCarousel (detail novel menyusul feature 07)
+- **Dipakai di:** NovelCard, BannerCarousel (`cover`), NovelListItem (`outline`); detail novel menyusul feature 07
 - **Referensi desain:** canvas → `Main`, bagian "Badge" → Usia
 - **Pola kelas kunci:** `h-6 rounded-sm px-2 text-xs font-semibold`; `cover` = `bg-foreground text-background ring-1 ring-background/55`; `outline` = `border border-input text-foreground`
 - **Catatan:** desain memakai teks `#FFFFFF`; diganti token `background` (#fbf7f6) agar tidak ada hex di component
 
 ### StatusBadge
 - **Path:** components/reader/StatusBadge.tsx
-- **Dipakai di:** NovelCard
+- **Dipakai di:** NovelCard, NovelListItem
 - **Referensi desain:** canvas → `Main`, bagian "Badge" → Status; `Beranda` (kartu)
 - **Pola kelas kunci:** `h-6 rounded-sm px-2 text-xs font-semibold`; ongoing "Berlanjut" `bg-info-soft text-info`, completed "Tamat" `bg-success-soft text-success`, coming_soon "Segera terbit" `bg-warning-soft text-warning`
 - **Catatan:** label dari enum `novels.status`; pakai juga di Jelajah/Detail
 
 ### NovelCover
 - **Path:** components/reader/NovelCover.tsx
-- **Dipakai di:** NovelCard, BannerCarousel
+- **Dipakai di:** NovelCard, BannerCarousel, NovelListItem
 - **Referensi desain:** canvas → `Beranda` (sampul kartu & banner)
-- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` p-3 text-lg, `banner` p-2.5 text-sm)
+- **Pola kelas kunci:** `relative block aspect-2/3 w-full overflow-hidden rounded-[4px] bg-primary-soft`; pengganti tanpa sampul = judul `font-serif font-semibold text-primary line-clamp-4` (`card` 140px p-3 text-lg, `banner` 104px p-2.5 text-sm, `thumb` 76px p-2 text-xs)
 - **Catatan:** `coverPath` → `next/image` `/api/files/<path>` (`unoptimized`, route-nya feature 14). Judul pengganti `aria-hidden` — nama aksesibel dari judul kartu
 
 ### NovelCard
@@ -138,7 +138,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### ReloadButton
 - **Path:** components/reader/ReloadButton.tsx
-- **Dipakai di:** HomeContent (empty/galat)
+- **Dipakai di:** HomeContent, ExploreContent (galat)
 - **Referensi desain:** canvas → `BerandaKosong`
 - **Pola kelas kunci:** `Button variant="outline"`
 - **Catatan:** client, `router.refresh()` (muat ulang data server tanpa reload penuh)
@@ -155,3 +155,30 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/page.tsx (fallback Suspense)
 - **Referensi desain:** canvas → `BerandaMemuat`
 - **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`; banner `h-54 rounded-xl w-[calc(100%-44px)]`; rak judul `h-5 w-40`, kartu `w-35` (sampul 2:3, 2 baris `h-4`, badge `h-6 w-19`)
+
+### NovelListItem
+- **Path:** components/reader/NovelListItem.tsx
+- **Dipakai di:** ExploreContent (nanti Rak Saya bila desainnya sama)
+- **Referensi desain:** canvas → `Jelajah`, `JelajahCari`
+- **Pola kelas kunci:** Link `flex gap-3.5 rounded-xl border border-border bg-card p-3`; sampul `NovelCover size="thumb"` `h-28.5 w-19`; isi `flex flex-col gap-0.75`; judul `font-serif text-base leading-5.5 font-semibold`; genre `text-sm text-text-secondary`; tag `flex flex-wrap gap-x-1.25 text-[13px] leading-5`, tag cocok `font-bold text-primary`; badge `mt-auto pt-1.5 gap-1.5` (AgeBadge outline + StatusBadge)
+- **Catatan:** `keyword` = kata kunci aktif; pencocokan tag sama dengan server (memuat, tanpa beda huruf)
+
+### ExploreSearch
+- **Path:** components/reader/ExploreSearch.tsx
+- **Dipakai di:** app/(reader)/jelajah/layout.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `Jelajah`, `JelajahCari`
+- **Pola kelas kunci:** form `role="search" relative px-4`; ikon `absolute top-3.5 left-7.5 size-5 text-text-secondary`; input `peer h-12 rounded-lg border-input bg-card pr-12 pl-11 text-base`; tombol hapus `absolute top-0.5 right-4.5 size-11 peer-placeholder-shown:hidden`
+- **Catatan:** client. Input tidak dikontrol; `router.replace` ke `?q=` setelah jeda 300ms (genre dipertahankan); nilai disamakan dengan URL hanya saat input tidak difokus. Tinggal di layout agar tidak di-remount saat search params berubah. Tanpa JS tetap jalan sebagai form GET
+
+### ExploreContent
+- **Path:** components/reader/ExploreContent.tsx
+- **Dipakai di:** app/(reader)/jelajah/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `Jelajah`, `JelajahCari`, `JelajahKosong`
+- **Pola kelas kunci:** chip genre = Link dalam `nav aria-label="Genre"` (`scrollbar-none flex gap-2 overflow-x-auto px-4 py-3`), chip `min-h-11 rounded-full border px-4 text-sm font-semibold`, aktif `border-primary bg-primary text-primary-foreground` + `aria-current`, lain `border-input bg-card hover:bg-accent`; jumlah `p role="status" text-sm text-text-secondary`; daftar `ul flex flex-col gap-3 px-4`; pesan kosong ikon Search `size-10 text-primary`, aksi = Link bergaya `buttonVariants({variant:"outline"})` lewat `cn()` + `hover:bg-accent`
+- **Catatan:** dua empty state — kata kunci tanpa hasil ("Hapus pencarian", genre tetap) dan genre kosong ("Lihat semua genre")
+
+### ExploreSkeleton
+- **Path:** components/reader/ExploreSkeleton.tsx
+- **Dipakai di:** app/(reader)/jelajah/page.tsx (fallback Suspense)
+- **Referensi desain:** tidak ada artboard khusus — pola kerangka canvas → `BerandaMemuat` dengan ukuran chip & kartu daftar Jelajah
+- **Pola kelas kunci:** tulang `animate-pulse rounded-sm bg-secondary motion-reduce:animate-none`; chip `h-11 rounded-full`; kartu `rounded-xl border border-border bg-card p-3` dengan sampul `h-28.5 w-19`

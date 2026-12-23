@@ -57,7 +57,7 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   ├── (reader)/                   → Aplikasi pembaca (bottom nav)
 │   │   ├── layout.tsx              → Shell + gerbang usia
 │   │   ├── page.tsx                → Beranda
-│   │   ├── jelajah/page.tsx
+│   │   ├── jelajah/layout.tsx · page.tsx → layout memegang kotak cari (tidak di-remount saat ?q= berubah)
 │   │   ├── novel/[slug]/page.tsx
 │   │   ├── baca/[novelSlug]/[no]/page.tsx
 │   │   ├── rak/page.tsx

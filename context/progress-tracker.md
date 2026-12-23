@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 05 Beranda (diverifikasi user 2026-12-23)
-**Sedang dikerjakan:** 06 Jelajah
-**Berikutnya:** 07 Detail Novel
+**Terakhir selesai:** 06 Jelajah (diverifikasi user 2026-12-23)
+**Sedang dikerjakan:** 07 Detail Novel
+**Berikutnya:** 08 Ruang Baca & Gate Bab
 
 ---
 
@@ -25,7 +25,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 - [x] 04 Shell Pembaca & Gerbang Usia
 - [x] 05 Beranda
-- [ ] 06 Jelajah
+- [x] 06 Jelajah
 - [ ] 07 Detail Novel
 - [ ] 08 Ruang Baca & Gate Bab
 - [ ] 09 Dompet
@@ -97,6 +97,10 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (05) Warna banner bergantian per urutan (primary, secondary) sesuai desain, bukan kolom DB. Pita bawah desain (`#4A162B`/`#CDB9BC`) didekati dengan token `primary-hover`/`secondary-hover`. Token baru `--shadow-cover`, utility `scrollbar-none`.
 - 2026-12-23 — (05) Sampul tanpa `cover_path` → bidang `primary-soft` dengan judul serif; sampul asli via `next/image` (`unoptimized`) ke `/api/files/<path>` yang baru ada di feature 14.
 - 2026-12-23 — (05) Env opsional `DATABASE_POOL_MAX` (default 10) di `db/index.ts` — PGlite hanya satu sesi sehingga query paralel dari beberapa koneksi bertabrakan; `.env.local` lokal diisi `1`.
+- 2026-12-23 — (06) Pencarian Jelajah = `ILIKE` "memuat" pada judul ATAU salah satu tag (`unnest(tags)`), wildcard `% _ \` di-escape; hanya novel `visible`, urut judul, maks 100 hasil. Search params divalidasi zod (`q` ≤100 karakter, `genre` uuid yang dikenal) — nilai salah diabaikan, bukan error.
+- 2026-12-23 — (06) Kotak cari tinggal di `app/(reader)/jelajah/layout.tsx` (file baru, di luar daftar architecture) — segmen page di-remount setiap search params berubah sehingga input di page kehilangan fokus saat mengetik. Pencarian langsung (jeda 300ms, `router.replace`); tanpa JS tetap form GET.
+- 2026-12-23 — (06) "Hapus pencarian" hanya menghapus kata kunci (genre dipertahankan), beda dari prototipe yang ikut mereset genre — sesuai label tombol. Contoh tag di teks empty state ("kontrak atau kapal") diganti teks umum agar tidak basi saat katalog berubah.
+- 2026-12-23 — (06) Link bergaya tombol memakai `cn(buttonVariants(...), "hover:bg-accent")` — tanpa `cn()` kelas border bertabrakan, dan `enabled:hover` tidak berlaku untuk `<a>`.
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---
