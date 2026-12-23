@@ -223,7 +223,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Dipakai di:** app/(reader)/novel/[slug]/page.tsx (dalam Suspense)
 - **Referensi desain:** canvas → `DetailNovel`, `DetailLanjut`, `DetailSegera`
 - **Pola kelas kunci:** hero `flex justify-center border-b-8 border-secondary bg-surface-secondary px-4 pt-2`, sampul `w-43 rounded-b-none shadow-cover-hero`; main `flex flex-col gap-8 px-4 pt-6 pb-8`; h1 `font-serif text-[26px] leading-[34px] font-semibold text-balance`; meta `text-sm text-text-secondary`; tombol Baca = Link `cn(buttonVariants(), "flex-1 hover:bg-primary-hover")`; tag `li h-7 rounded-sm bg-muted px-2 text-[13px] font-medium text-text-secondary`; tanpa bab `rounded-xl bg-surface-secondary px-6 py-7` + ikon BookOpen `size-8 text-primary`
-- **Catatan:** novel tidak ada/tersembunyi → `notFound()`. Komentar menyusul feature 12
+- **Catatan:** novel tidak ada/tersembunyi → `notFound()`. Section komentar (feature 12): h2 "Komentar (N)", `CommentList variant=preview` (2 terbaru), Link outline `w-full` "Tulis komentar" → `/novel/<slug>/komentar`
 
 ### NovelDetailSkeleton
 - **Path:** components/reader/NovelDetailSkeleton.tsx
@@ -312,3 +312,24 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Referensi desain:** canvas → `Rak`
 - **Pola kelas kunci:** `li flex gap-4 rounded-xl border border-border bg-card p-3.5`; sampul Link `w-22` + `NovelCover size="shelf"` + AgeBadge `absolute right-1.5 bottom-1.5`; judul `font-serif text-base leading-5.5 font-semibold`; keterangan `text-sm text-text-secondary`; progres `role=progressbar h-1 rounded-full bg-secondary` isi `bg-primary`, label `text-[13px] leading-4.5`; tombol Link `buttonVariants({ size: "sm" }) w-full` terisi/garis
 - **Catatan:** tanpa bab terbit → StatusBadge (bila `coming_soon`) + "Bab pertama sedang disiapkan.", tanpa tombol. Belum ada progress → "Belum mulai dibaca" + "Mulai baca" ke bab terbit pertama
+
+### CommentsContent
+- **Path:** components/reader/CommentsContent.tsx
+- **Dipakai di:** app/(reader)/novel/[slug]/komentar/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `Komentar`, `KomentarMenunggu`
+- **Pola kelas kunci:** header `sticky top-0 min-h-15 border-b border-border bg-background py-2 pr-2 pl-1` + `BackButton fallbackHref` + h1 `text-lg font-semibold truncate` + judul novel `text-[13px] text-text-secondary`; main `gap-8 px-4 pt-5 pb-10`; h2 "Komentar (N)" (N = disetujui)
+- **Catatan:** ReaderHeader & BottomNav tidak dirender di rute ini (`isCommentsPath`)
+
+### CommentForm
+- **Path:** components/reader/CommentForm.tsx
+- **Dipakai di:** CommentsContent
+- **Referensi desain:** canvas → `Komentar`
+- **Pola kelas kunci:** field `rounded-lg border border-input bg-card px-3.5` (input `h-12`, textarea `h-31 py-3 resize-y`), label `text-sm font-semibold`; bantuan + hitungan `text-[13px] text-text-secondary tabular-nums` (penuh → `text-destructive`); tombol `Button w-full` "Kirim komentar"; sukses `role=status bg-success-soft text-success`, galat `role=alert bg-destructive-soft`
+- **Catatan:** client; tombol nonaktif sampai nama & isi terisi (bukan spasi). Batas dari server (`COMMENT_NAME_MAX`/`COMMENT_BODY_MAX`). Tanpa sesi → `signIn.anonymous()` dulu
+
+### CommentList
+- **Path:** components/reader/CommentList.tsx
+- **Dipakai di:** CommentsContent, NovelDetailContent
+- **Referensi desain:** canvas → `Komentar`, `KomentarMenunggu`, `DetailNovel`
+- **Pola kelas kunci:** `ul flex flex-col gap-6` (preview `gap-5`); avatar inisial `size-10 rounded-full bg-secondary text-sm font-semibold text-secondary-foreground`; nama `strong font-semibold` + waktu (`text-text-secondary`, preview `text-muted-foreground`); isi `text-[15px] leading-[23px] whitespace-pre-line wrap-anywhere`; menunggu: badge `bg-warning-soft text-warning` + Clock "Menunggu persetujuan" + "Hanya kamu yang bisa melihatnya." `text-[13px]`
+- **Catatan:** waktu relatif dari `formatRelativeTime` (`lib/dates.ts`). Komentar milik sendiri yang menunggu tampil paling atas dengan "(kamu)"

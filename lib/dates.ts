@@ -18,3 +18,19 @@ export function formatRelativeDay(date: Date, now: Date = new Date()): string {
   const sameYear = key.slice(0, 4) === jakartaDateKey(now).slice(0, 4);
   return (sameYear ? shortFormat : longFormat).format(date).replace(/\./g, "");
 }
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+// Waktu relatif untuk komentar: "Baru saja", "5 menit lalu", "2 hari lalu", "1 minggu lalu", "3 bulan lalu"
+export function formatRelativeTime(date: Date, now: Date = new Date()): string {
+  const elapsed = Math.max(0, now.getTime() - date.getTime());
+  if (elapsed < MINUTE) return "Baru saja";
+  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)} menit lalu`;
+  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)} jam lalu`;
+  if (elapsed < 7 * DAY) return `${Math.floor(elapsed / DAY)} hari lalu`;
+  if (elapsed < 30 * DAY) return `${Math.floor(elapsed / (7 * DAY))} minggu lalu`;
+  if (elapsed < 365 * DAY) return `${Math.floor(elapsed / (30 * DAY))} bulan lalu`;
+  return `${Math.floor(elapsed / (365 * DAY))} tahun lalu`;
+}

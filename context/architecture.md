@@ -58,7 +58,7 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   │   ├── layout.tsx              → Shell + gerbang usia
 │   │   ├── page.tsx                → Beranda
 │   │   ├── jelajah/layout.tsx · page.tsx → layout memegang kotak cari (tidak di-remount saat ?q= berubah)
-│   │   ├── novel/[slug]/page.tsx
+│   │   ├── novel/[slug]/page.tsx · komentar/page.tsx → komentar punya header sendiri (tanpa header & nav aplikasi)
 │   │   ├── baca/[novelSlug]/[no]/page.tsx
 │   │   ├── rak/page.tsx
 │   │   ├── dompet/page.tsx

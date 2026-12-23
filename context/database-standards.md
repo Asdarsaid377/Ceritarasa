@@ -79,6 +79,7 @@ Setiap penyimpangan baru dari PRD dicatat di tabel ini + `progress-tracker.md`.
 - `progress.position` = posisi gulir per mil (0–1000)
 - `shelves.novel_ids` tanpa FK per elemen — query rak wajib menyaring id yang tidak ada / novel tersembunyi
 - Check constraint `coin_ledger_coins_sign`: `unlock` wajib negatif; `topup`, `package_bonus`, `daily_bonus` wajib positif; `adjustment` tidak boleh 0. **Database tidak mencegah saldo negatif** — itu tugas transaksi buka bab (kunci baris + cek saldo)
+- `comments.author_name` (feature 12, `0004_comment_author_name.sql`): nama tampilan diisi pembaca per komentar (1–40 karakter, check constraint) — yang disetujui owner = yang tampil, tidak ikut berubah bila pembaca memakai nama lain. Baris lama diisi "Pembaca" lalu default dicabut. Batas aplikasi: nama ≤ 40, isi ≤ 500 (`lib/data/comments.ts`); database mengizinkan isi s.d. 2000. Pembaca hanya menerima `approved` + `pending` miliknya sendiri; `hidden` tidak pernah dikirim
 - Seed menolak berjalan bila tabel `novels` sudah berisi data. Untuk mengulang dari nol di lokal: `docker compose down -v` lalu migrate + seed lagi (TRUNCATE `coin_ledger`/`unlocks` ditolak trigger)
 
 ---

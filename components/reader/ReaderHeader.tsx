@@ -13,6 +13,11 @@ type Props = {
   balanceLabel: string | null;
 };
 
+// Halaman komentar novel: /novel/<slug>/komentar
+export function isCommentsPath(pathname: string): boolean {
+  return /^\/novel\/[^/]+\/komentar\/?$/.test(pathname);
+}
+
 // Header aplikasi pembaca. Referensi: canvas → Beranda (header sticky); DetailNovel (varian detail:
 // tombol Kembali menggantikan nama aplikasi, latar surface-secondary menyatu dengan area sampul).
 export function ReaderHeader({ appName, balanceLabel }: Props) {
@@ -20,8 +25,8 @@ export function ReaderHeader({ appName, balanceLabel }: Props) {
   const detail = pathname.startsWith("/novel/");
   // Dompet menampilkan saldo besar di halaman → pil saldo disembunyikan, ada pita mode prototipe
   const wallet = pathname === "/dompet";
-  // Ruang baca punya header sendiri (ReadingRoom)
-  if (pathname.startsWith("/baca/")) return null;
+  // Ruang baca & halaman komentar punya header sendiri
+  if (pathname.startsWith("/baca/") || isCommentsPath(pathname)) return null;
 
   return (
     <>

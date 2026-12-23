@@ -4,6 +4,7 @@ import { House, Library, Search, Wallet, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { isCommentsPath } from "@/components/reader/ReaderHeader";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -26,8 +27,8 @@ function isActive(pathname: string, href: string): boolean {
 // Navigasi bawah aplikasi pembaca. Referensi: canvas → Beranda (nav sticky bawah).
 export function BottomNav() {
   const pathname = usePathname();
-  // Ruang baca layar penuh tanpa navigasi bawah
-  if (pathname.startsWith("/baca/")) return null;
+  // Ruang baca layar penuh & halaman komentar (fokus menulis) tanpa navigasi bawah
+  if (pathname.startsWith("/baca/") || isCommentsPath(pathname)) return null;
 
   return (
     <nav

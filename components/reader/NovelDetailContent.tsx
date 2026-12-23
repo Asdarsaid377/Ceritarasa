@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AgeBadge } from "@/components/reader/AgeBadge";
 import { ChapterList } from "@/components/reader/ChapterList";
+import { CommentList } from "@/components/reader/CommentList";
 import { CostSummary } from "@/components/reader/CostSummary";
 import { NovelCover } from "@/components/reader/NovelCover";
 import { ReloadButton } from "@/components/reader/ReloadButton";
@@ -13,6 +14,7 @@ import { SynopsisText } from "@/components/reader/SynopsisText";
 import { buttonVariants } from "@/components/ui/button";
 import { getNovelDetail, type ChapterListItem } from "@/lib/data/catalog";
 import { getBalance, hasClaimedDailyBonus } from "@/lib/data/coins";
+import { getCommentPreview } from "@/lib/data/comments";
 import { getAppSettings } from "@/lib/data/settings";
 import { remainingCost } from "@/lib/pricing";
 import { getReader } from "@/lib/session";
@@ -60,9 +62,10 @@ export async function NovelDetailContent({ params }: Props) {
   // Saldo & bonus harian hanya dibutuhkan sheet buka bab (ada bab terkunci)
   const settings = settingsResult.data;
   const hasLocked = remainingCost(chapters).lockedCount > 0;
-  const [balanceResult, bonusClaimed] = await Promise.all([
+  const [balanceResult, bonusClaimed, commentsResult] = await Promise.all([
     reader && hasLocked ? getBalance(reader.id) : Promise.resolve({ success: true as const, data: 0 }),
     reader && hasLocked ? hasClaimedDailyBonus(reader.id) : Promise.resolve(false),
+    getCommentPreview(novel.id),
   ]);
   const meta = [
     novel.genreName,
@@ -169,6 +172,26 @@ export async function NovelDetailContent({ params }: Props) {
               </p>
             </div>
           )}
+        </section>
+
+        {/* Komentar disetujui terbaru; menulis & melihat semua di halaman komentar */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-xl leading-7 font-semibold">
+            {commentsResult.success ? `Komentar (${commentsResult.data.approvedCount})` : "Komentar"}
+          </h2>
+          {commentsResult.success && commentsResult.data.latest.length > 0 ? (
+            <CommentList approved={commentsResult.data.latest} variant="preview" />
+          ) : (
+            <p className="text-text-secondary">
+              {commentsResult.success ? "Belum ada komentar. Jadilah yang pertama." : "Komentar gagal dimuat."}
+            </p>
+          )}
+          <Link
+            href={`/novel/${novel.slug}/komentar`}
+            className={cn(buttonVariants({ variant: "outline" }), "w-full hover:bg-accent")}
+          >
+            Tulis komentar
+          </Link>
         </section>
       </main>
     </>

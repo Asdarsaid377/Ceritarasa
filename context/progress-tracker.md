@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 2 — Aplikasi Pembaca
-**Terakhir selesai:** 11 Rak Saya (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 12 Komentar
-**Berikutnya:** 13 Layout Dashboard & Ringkasan
+**Terakhir selesai:** 12 Komentar (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 13 Layout Dashboard & Ringkasan
+**Berikutnya:** 14 Novel
 
 ---
 
@@ -31,7 +31,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 - [x] 09 Dompet
 - [x] 10 Buka Bab
 - [x] 11 Rak Saya
-- [ ] 12 Komentar
+- [x] 12 Komentar
 
 ### Phase 3 — Dashboard Pengelolaan
 
@@ -131,3 +131,5 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (10) Tombol "Buka N bab sekaligus" di Detail membuka sheet yang sama dengan satu pilihan bundel (tanpa artboard khusus, diturunkan dari `BukaBab`); setelah berhasil pembaca tetap di Detail dengan kabar sukses.
 - 2026-12-23 — (10) Uji dua permintaan paralel berjalan di PGlite (satu koneksi) — wajib diulang di PostgreSQL sungguhan (Docker) sebelum rilis tertutup.
 - 2026-12-23 — (11) Urutan Rak: yang terakhir dibaca/disimpan lebih dulu (`coalesce(progress.updated_at, library_items.created_at)`); tombol terisi hanya untuk novel teratas yang sedang dibaca, sisanya garis (sesuai artboard). "N dari M bab" = urutan bab terakhir di antara bab terbit.
+- 2026-12-23 — (12) Desain meminta "Nama yang ditampilkan" per komentar → kolom baru `comments.author_name` (migration 0004), bukan `user.name` — sesi anonim tidak punya nama, dan nama yang disetujui owner tidak boleh berubah diam-diam. Form mengisi ulang nama terakhir pembaca.
+- 2026-12-23 — (12) Komentar di halaman tersendiri `/novel/[slug]/komentar` (artboard `Komentar`) tanpa header & nav aplikasi; detail novel menampilkan jumlah + 2 komentar disetujui terbaru + "Tulis komentar". Teks kosong "Belum ada komentar. Jadilah yang pertama." tanpa artboard khusus.

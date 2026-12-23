@@ -19,12 +19,12 @@ function previousEntryIsInApp(): boolean {
 }
 
 // Tombol Kembali di header detail: kembali ke halaman sebelumnya di aplikasi (Jelajah tetap dengan
-// pencarian & posisinya), atau ke Beranda bila halaman dibuka langsung dari luar.
-export function BackButton() {
+// pencarian & posisinya), atau ke `fallbackHref` (default Beranda) bila halaman dibuka langsung dari luar.
+export function BackButton({ fallbackHref = "/" }: { fallbackHref?: string }) {
   const router = useRouter();
   return (
     <Link
-      href="/"
+      href={fallbackHref}
       aria-label="Kembali"
       onClick={(event) => {
         if (previousEntryIsInApp()) {

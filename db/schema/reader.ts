@@ -30,6 +30,8 @@ export const comments = pgTable(
     readerId: text()
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    // Nama yang ditampilkan, diisi pembaca saat menulis (disimpan per komentar: yang disetujui owner = yang tampil)
+    authorName: text().notNull(),
     body: text().notNull(),
     state: commentState().notNull().default("pending"),
     ...timestamps,
@@ -38,6 +40,7 @@ export const comments = pgTable(
     index("comments_novel_id_state_idx").on(t.novelId, t.state),
     index("comments_reader_id_idx").on(t.readerId),
     check("comments_body_length", sql`char_length(${t.body}) between 1 and 2000`),
+    check("comments_author_name_length", sql`char_length(${t.authorName}) between 1 and 40`),
   ],
 );
 
