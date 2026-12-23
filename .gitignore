@@ -1,0 +1,29 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+/build
+
+# env — hanya .env.example yang di-commit
+.env*
+!.env.example
+
+# file upload lokal (UPLOAD_DIR)
+/storage/
+
+# misc
+.DS_Store
+*.pem
+.vercel
+npm-debug.log*
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,89 @@
+# Library Docs
+
+Catatan referensi library yang dipakai project ini. Tujuan file ini: mencegah Claude Code mengarang API dari training data yang usang.
+
+**Aturan utama:** Jika kamu (Claude Code) tidak 100% yakin dengan sebuah API — signature-nya, nama package-nya, perilakunya di versi yang terpasang — **jangan menebak.** Cek `package.json` untuk versi terpasang, lalu baca dokumentasi resmi (via WebFetch/WebSearch bila tersedia) atau baca langsung type definition di `node_modules`.
+
+---
+
+## Area yang Paling Sering Berubah (WASPADA)
+
+### Next.js
+- `params` dan `searchParams` pada page: **async** di versi terbaru — harus di-`await`
+- `cookies()` / `headers()`: async — harus di-`await`
+- Perilaku caching berubah signifikan antar major version — verifikasi default caching pada versi terpasang sebelum mengandalkan asumsi
+- Cek: https://nextjs.org/docs
+
+### Tailwind CSS v4
+- **Tidak ada** `tailwind.config.ts` untuk token — semua via `@theme` di CSS
+- Setup: cukup `@import "tailwindcss";` di globals.css + plugin PostCSS `@tailwindcss/postcss`
+- Sintaks lama v3 (`@tailwind base/components/utilities`) sudah tidak dipakai
+- Cek: https://tailwindcss.com/docs
+
+### Drizzle ORM + drizzle-kit
+- Import driver sesuai paket terpasang (`drizzle-orm/postgres-js` untuk `postgres`); API `drizzle(...)` pernah berubah bentuk argumen — cek docs
+- Workflow migration: `drizzle-kit generate` → `drizzle-kit migrate`. `push` hanya untuk eksperimen lokal
+- Row lock: `.for("update")` pada query select di dalam `db.transaction` — verifikasi sintaks di versi terpasang
+- `onConflictDoNothing({ target: [...] })` untuk insert idempoten
+- Cek: https://orm.drizzle.team/docs
+
+### Better Auth
+- Handler Next.js: `toNextJsHandler(auth)` di `app/api/auth/[...all]/route.ts`; sesi di server: `auth.api.getSession({ headers: await headers() })`
+- Plugin `nextCookies()` dibutuhkan agar Server Action bisa menulis cookie — cek urutan plugin di docs
+- Plugin yang direncanakan: `anonymous` (+ hook `onLinkAccount` untuk memindahkan data), `admin` atau kolom `role` via `additionalFields`, `phoneNumber` (rilis tertutup)
+- Schema tabel auth di-generate dengan CLI Better Auth — jangan tulis manual, regenerate saat menambah plugin
+- Cek: https://www.better-auth.com/docs
+
+### Next.js 16+
+- `middleware.ts` diganti nama menjadi `proxy.ts` — cek versi terpasang sebelum membuat file
+- File upload di Server Action: perhatikan batas `serverActions.bodySizeLimit` (default kecil) untuk sampul
+
+### shadcn/ui
+- Install per component via CLI (`npx shadcn@latest add button`) — bukan npm package monolitik
+- Component hasil install adalah kode milik project — boleh dimodifikasi, dan modifikasi dicatat di `ui-registry.md`
+
+---
+
+## Catatan Per Library
+
+> **TEMPLATE:** Setiap kali library baru ditambahkan ke project, tambahkan entry di sini: versi terpasang, pola pemakaian yang disepakati, dan jebakan (gotcha) yang ditemukan selama build.
+
+Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang ditemukan selama build.
+
+### Next.js (16.5.3) + React (19.3.1)
+
+- **Dipakai untuk:** seluruh aplikasi (App Router, Turbopack)
+- **Pola standar di project ini:** `next.config.ts` dari scaffold mengaktifkan `cacheComponents: true` dan `partialPrefetching: true` — data dinamis harus mengikuti aturan Cache Components (`use cache` / `<Suspense>`); baca `node_modules/next/dist/docs/app/api-reference/config/next-config-js/cacheComponents.md` sebelum feature pertama yang fetch data
+- **Gotcha:**
+  - Dokumentasi resmi versi terpasang ada di `node_modules/next/dist/docs/` — rujuk ini sebelum memakai API (lihat `AGENTS.md`, file ini ditulis ulang otomatis oleh `next dev`)
+  - Type global `LayoutProps<"/">` / `PageProps<"/route">` di-generate ke `.next/types` → `npm run typecheck` menjalankan `next typegen` dulu
+  - File proxy: `proxy.ts` (docs: `app/api-reference/file-conventions/proxy.md`); `middleware.ts` sudah lama
+
+### Tailwind CSS (4.3.3)
+
+- **Pola standar di project ini:** diproses lewat loader Turbopack `@tailwindcss/turbopack` (di `next.config.ts`), **bukan** `@tailwindcss/postcss` — tidak ada `postcss.config.*`
+- **Gotcha:** token lewat `:root` + `@theme inline` (lihat `ui-tokens.md`)
+
+### shadcn/ui (CLI 4.24.1, style `base-nova`)
+
+- **Dipakai untuk:** primitive di `components/ui/` — dasar komponennya `@base-ui/react` (bukan Radix)
+- **Pola standar di project ini:** tambah component dengan `npx shadcn@latest add <nama>`; `lib/utils.ts` me-re-export `cn` dari paket `cn` (milik shadcn-ui, pengganti clsx + tailwind-merge); icon `lucide-react`
+- **Gotcha:** component hasil generate memakai `import { cn } from "cn"` langsung — dibiarkan apa adanya. `shadcn init` menulis ulang `app/globals.css`; jika menjalankan init/add yang menyentuh CSS lagi, cek ulang token project tidak tertimpa
+
+### Drizzle ORM (0.45.4) + drizzle-kit (0.31.11) + postgres (4.3.0)
+
+- **Pola standar di project ini:** `drizzle({ client: sql, schema, casing: "snake_case" })` di `db/index.ts`; `casing: "snake_case"` juga di `drizzle.config.ts` — kolom ditulis camelCase di TypeScript, jadi snake_case di database
+- **Gotcha:** `drizzle.config.ts` memuat `.env.local` lewat `dotenv` (drizzle-kit tidak membacanya otomatis) dan langsung error bila `DATABASE_URL` kosong — juga untuk `db:generate`
+
+### zod (4.6.7)
+
+- **Gotcha:** zod v4 — beberapa API berbeda dari v3 (mis. `z.email()` top-level, pesan error lewat `error`), cek docs sebelum memakai
+
+### Vitest (5.1.2) + tsx (4.23.16)
+
+- **Pola standar di project ini:** `npm test` = `vitest run --passWithNoTests`; file test `*.test.ts` di sebelah file yang dites; alias `@` di `vitest.config.ts`
+- **Gotcha:** npm 11 memblokir install script; postinstall `esbuild` (dipakai drizzle-kit, tsx, vite) belum di-approve dan semuanya tetap jalan karena binary platform dipasang lewat optional dependency. Jika suatu saat error "esbuild binary not found", jalankan `npm install-scripts approve esbuild`
+
+### @types/node (^24)
+
+- **Gotcha:** dinaikkan dari `^20` bawaan scaffold karena Vitest 5 butuh ≥ 22. Node lokal 26; image produksi nanti memakai Node 24 LTS
