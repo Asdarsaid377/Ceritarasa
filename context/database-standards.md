@@ -69,6 +69,17 @@ Catatan: snippet ini harus diverifikasi ke dokumentasi Drizzle versi terpasang s
 
 Setiap penyimpangan baru dari PRD dicatat di tabel ini + `progress-tracker.md`.
 
+### Status implementasi (feature 02)
+
+- Schema: `db/schema/catalog.ts`, `coins.ts`, `reader.ts`, `settings.ts`; kolom timestamp bersama di `columns.ts`
+- Migration: `0000_init_schema.sql` (tabel, enum, constraint, index) dan `0001_ledger_immutability.sql` (trigger append-only)
+- **Kolom `reader_id` / `author_id` belum punya FK** — tabel `user` baru ada di feature 03. Migration feature 03 wajib menambah: `reader_id → "user"(id)` ON DELETE RESTRICT untuk `coin_ledger` & `unlocks`, ON DELETE CASCADE untuk `comments`, `progress`, `library_items`, `reading_events`; `novels.author_id → "user"(id)` ON DELETE SET NULL
+- Enum `age_rating`: `general` | `adult` (adult = label 18+)
+- `progress.position` = posisi gulir per mil (0–1000)
+- `shelves.novel_ids` tanpa FK per elemen — query rak wajib menyaring id yang tidak ada / novel tersembunyi
+- Check constraint `coin_ledger_coins_sign`: `unlock` wajib negatif; `topup`, `package_bonus`, `daily_bonus` wajib positif; `adjustment` tidak boleh 0. **Database tidak mencegah saldo negatif** — itu tugas transaksi buka bab (kunci baris + cek saldo)
+- Seed menolak berjalan bila tabel `novels` sudah berisi data. Untuk mengulang dari nol di lokal: `docker compose down -v` lalu migrate + seed lagi (TRUNCATE `coin_ledger`/`unlocks` ditolak trigger)
+
 ---
 
 ## Perubahan Schema — Hanya Lewat Migration
@@ -126,7 +137,7 @@ Bundel: total harga bab sisa × (1 − `bundle_discount_percent` dari settings),
 
 **Bonus harian**: ledger type `daily_bonus`, `ref` = tanggal `YYYY-MM-DD` zona `Asia/Jakarta`. Constraint unik `(reader_id, type, ref)` menjamin sekali sehari.
 
-**Imutabilitas**: migration custom menambahkan trigger yang menolak `UPDATE` dan `DELETE` pada `coin_ledger` dan `unlocks`. Koreksi saldo dari dashboard = insert baris `adjustment` dengan catatan alasan.
+**Imutabilitas**: migration custom menambahkan trigger yang menolak `UPDATE`, `DELETE`, dan `TRUNCATE` pada `coin_ledger` dan `unlocks` (`0001_ledger_immutability.sql`). Koreksi saldo dari dashboard = insert baris `adjustment` dengan catatan alasan.
 
 **Mengubah harga bab** tidak menyentuh `unlocks` — akses lama tetap berlaku.
 

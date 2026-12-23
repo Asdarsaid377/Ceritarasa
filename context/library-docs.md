@@ -70,10 +70,14 @@ Format entry: versi terpasang, pola pemakaian yang disepakati, dan gotcha yang d
 - **Pola standar di project ini:** tambah component dengan `npx shadcn@latest add <nama>`; `lib/utils.ts` me-re-export `cn` dari paket `cn` (milik shadcn-ui, pengganti clsx + tailwind-merge); icon `lucide-react`
 - **Gotcha:** component hasil generate memakai `import { cn } from "cn"` langsung — dibiarkan apa adanya. `shadcn init` menulis ulang `app/globals.css`; jika menjalankan init/add yang menyentuh CSS lagi, cek ulang token project tidak tertimpa
 
-### Drizzle ORM (0.45.4) + drizzle-kit (0.31.11) + postgres (4.3.0)
+### Drizzle ORM (0.45.4) + drizzle-kit (0.31.11) + postgres (3.4.11)
 
 - **Pola standar di project ini:** `drizzle({ client: sql, schema, casing: "snake_case" })` di `db/index.ts`; `casing: "snake_case"` juga di `drizzle.config.ts` — kolom ditulis camelCase di TypeScript, jadi snake_case di database
-- **Gotcha:** `drizzle.config.ts` memuat `.env.local` lewat `dotenv` (drizzle-kit tidak membacanya otomatis) dan langsung error bila `DATABASE_URL` kosong — juga untuk `db:generate`
+- **Gotcha:**
+  - **`postgres` di-pin ke v3 (`^3.4.11`).** Peer dependency Drizzle hanya `>=3`, sehingga npm memasang v4 — tetapi dengan v4, insert multi-baris `.returning()` mengembalikan `undefined` dan koneksi terputus di dalam transaksi seed (ditemukan di feature 02). Jangan upgrade ke v4 sampai Drizzle menyatakan dukungan resmi
+  - `db/index.ts` mengimpor `server-only`, jadi skrip Node biasa (seed, tes integrasi) **tidak boleh** mengimpornya — buat client sendiri seperti `db/seed.ts`
+  - Skrip `tsx` di project ini berjalan sebagai CJS: bungkus `await` dalam `async function main()` (top-level await gagal)
+  - `drizzle.config.ts` memuat `.env.local` lewat `dotenv` (drizzle-kit tidak membacanya otomatis) dan langsung error bila `DATABASE_URL` kosong — juga untuk `db:generate`
 
 ### zod (4.6.7)
 

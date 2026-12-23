@@ -8,7 +8,8 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 **Phase:** 1 — Foundation
 **Terakhir selesai:** 01 Setup Project (diverifikasi user 2026-12-23)
-**Berikutnya:** 02 Schema Database & Seed
+**Sedang dikerjakan:** 02 Schema Database & Seed — kode selesai, diuji di PGlite (PostgreSQL WASM); menunggu verifikasi user di PostgreSQL asli
+**Berikutnya:** 03 Auth Dasar & Sesi
 
 ---
 
@@ -70,6 +71,10 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (01) Halaman kosong feature 01 dibuat tanpa referensi desain — hanya verifikasi token latar, bukan halaman produk.
 - 2026-12-23 — (01) Konfigurasi scaffold Next 16.5 dipertahankan: `cacheComponents` + `partialPrefetching` aktif, Tailwind lewat loader Turbopack.
 - 2026-12-23 — (01) Script `db:seed` ditunda ke feature 02 bersama `db/seed.ts` — menghindari script yang menunjuk file yang belum ada.
+- 2026-12-23 — (02) FK `reader_id`/`author_id` ke tabel `user` ditunda ke migration feature 03 — tabel Better Auth belum ada; daftar FK yang wajib ditambahkan ada di `database-standards.md` → Status implementasi.
+- 2026-12-23 — (02) Trigger append-only juga menolak TRUNCATE pada `coin_ledger`/`unlocks` — riwayat uang tidak bisa dikosongkan lewat jalan pintas; reset lokal dengan menghapus volume Docker.
+- 2026-12-23 — (02) Driver `postgres` di-pin ke v3 — v4 tidak kompatibel dengan Drizzle 0.45 (insert `.returning()` multi-baris mengembalikan undefined).
+- 2026-12-23 — (02) Nilai default settings hanya ada di `db/seed.ts`; `lib/settings.ts` hanya berisi bentuk (zod) — mematuhi aturan "tidak ada teks/harga hardcode di kode aplikasi".
 - 2026-12-23 — Sampul disimpan di disk (`UPLOAD_DIR`) dan disajikan lewat route handler — cukup untuk skala rilis tertutup, bisa dipindah ke S3-compatible nanti.
 
 ---
