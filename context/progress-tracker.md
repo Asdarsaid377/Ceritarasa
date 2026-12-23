@@ -7,9 +7,9 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 3 — Dashboard Pengelolaan
-**Terakhir selesai:** 14 Novel (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 15 Bab
-**Berikutnya:** 16 Banner & Rak Beranda
+**Terakhir selesai:** 15 Bab (diverifikasi E2E 2026-12-23, belum dicek user)
+**Sedang dikerjakan:** 16 Banner & Rak Beranda
+**Berikutnya:** 17 Genre & Paket Koin
 
 ---
 
@@ -37,7 +37,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 - [x] 13 Layout Dashboard & Ringkasan
 - [x] 14 Novel
-- [ ] 15 Bab
+- [x] 15 Bab
 - [ ] 16 Banner & Rak Beranda
 - [ ] 17 Genre & Paket Koin
 - [ ] 18 Pembaca & Transaksi
@@ -138,5 +138,9 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (14) Form novel = panel kanan (Dialog base-ui) di atas tabel, state client — bukan route terpisah. Novel baru: slug mengikuti judul sampai diubah manual; novel lama: slug tidak berubah sendiri saat judul diganti (tautan lama tetap jalan). Slug bentrok → pesan, bukan error.
 - 2026-12-23 — (14) Sampul: tipe dicek dari isi file (magic bytes JPG/PNG/WebP), ≤ 2 MB, disimpan apa adanya (tanpa konversi/resize) di `UPLOAD_DIR/covers/<uuid>.<ext>`; sampul lama & sampul novel yang dihapus ikut dihapus dari disk. `experimental.serverActions.bodySizeLimit = "3mb"`. Logika file di `lib/storage.ts` (file baru, dicatat di architecture).
 - 2026-12-23 — (14) Hapus novel ditolak bila ada `unlocks` di salah satu babnya (dicek di transaksi + FK RESTRICT sebagai cadangan) → dialog "Novel ini tidak bisa dihapus" + "Sembunyikan novel". Hapus juga membersihkan id novel dari `shelves.novel_ids`. Kolom "Bab" & judul dialog = bab terbit; draf disebut terpisah ("Satu draf bab juga ikut terhapus.").
+- 2026-12-23 — (15) Editor bab di route sendiri: `/dashboard/novel/[id]/bab/baru` dan `/bab/[babId]` (subfolder di bawah `novel/[id]/bab/`). Bab baru tersimpan → pindah ke URL bab dengan `?kabar=` (hanya teks kabar yang dikenal yang ditampilkan).
+- 2026-12-23 — (15) Bab terbit tidak bisa dikembalikan ke draf (tombol jadi "Simpan perubahan"; server menolak `ALREADY_PUBLISHED`) — pembaca yang sudah membayar harus tetap bisa membaca. `published_at` diisi sekali saat pertama terbit. Terbit wajib ada naskah.
+- 2026-12-23 — (15) Hapus bab (tidak ada di artboard, bagian dari CRUD build-plan): tombol "Hapus bab" + dialog konfirmasi, hanya untuk bab yang belum pernah dibuka pembaca (server juga menolak, FK RESTRICT cadangan).
+- 2026-12-23 — (15) Jumlah kata dihitung di PostgreSQL (`regexp_split_to_array(body, '\s+')`, potongan kosong dibuang) — sama dengan `countWords()` di `lib/utils.ts` untuk penghitung editor. `novels.word_count` = jumlah kata bab terbit, dihitung ulang di transaksi yang sama setiap bab disimpan/dihapus (baris novel dikunci). `splitParagraphs()` dipindah ke `lib/utils.ts` (ruang baca & pratinjau editor memakai yang sama). `pgErrorCode()` dipindah ke `db/index.ts`.
 - 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.

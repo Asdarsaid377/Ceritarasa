@@ -3,7 +3,7 @@ import "server-only";
 import { asc, eq, sql } from "drizzle-orm";
 import { connection } from "next/server";
 
-import { db } from "@/db";
+import { db, pgErrorCode } from "@/db";
 import { chapters, genres, novels, shelves, unlocks } from "@/db/schema";
 
 // Kelola novel di dashboard (feature 14). Pemanggil wajib sudah lolos requireAdmin().
@@ -81,16 +81,6 @@ export type NovelInput = {
 };
 
 export type NovelWriteError = "SLUG_TAKEN" | "GENRE_NOT_FOUND" | "NOT_FOUND" | "UNKNOWN";
-
-// Kode error PostgreSQL; Drizzle membungkus error driver di `cause`.
-function pgErrorCode(error: unknown): string | null {
-  let current: unknown = error;
-  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
-    if ("code" in current && typeof current.code === "string") return current.code;
-    current = "cause" in current ? current.cause : null;
-  }
-  return null;
-}
 
 function writeError(error: unknown, where: string): NovelWriteError {
   const code = pgErrorCode(error);

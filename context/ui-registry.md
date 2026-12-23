@@ -383,3 +383,17 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Pola kelas kunci:** kepala `border-b py-3.5 pr-3.5 pl-6` judul `text-lg` + tutup `size-11`; isi `overflow-y-auto px-6 py-5 gap-4.5`; field `compactField w-full` (48px HP / 40px desktop), label `text-sm font-semibold`, petunjuk `text-[13px] text-text-secondary`; zona sampul `rounded-lg border border-dashed border-input p-4` (seret: `border-primary bg-primary-soft`), pratinjau `w-28 aspect-2/3`; chip tag `h-7 rounded-md bg-muted pl-2.5 text-[13px]` + tombol hapus `size-7`; label usia segmen `rounded-lg border border-input p-0.5`, aktif `bg-primary-soft text-primary` + `aria-pressed`; kaki `border-t px-6 py-3.5` error `role=alert text-destructive` + Batal/Simpan `size="sm"`
 - **Catatan:** client; kirim `FormData` ke `saveNovelAction` (field `tag` berulang, `cover` opsional). Cek tipe/ukuran sampul di browser hanya untuk kenyamanan — server memeriksa isi file. Enter/koma menambah tag, Backspace di input kosong menghapus tag terakhir
 
+### ChapterListContent
+- **Path:** components/dashboard/ChapterListContent.tsx
+- **Dipakai di:** app/dashboard/(panel)/novel/[id]/bab/page.tsx (dalam Suspense)
+- **Referensi desain:** canvas → `DashBab`, `DashBabKosong`
+- **Pola kelas kunci:** breadcrumb `text-[13px] text-text-secondary mb-1` (link hover underline); ringkasan `-mt-4 text-text-secondary` "N bab terbit, M draf · K kata terbit"; tabel sama dengan NovelManager (`min-w-220`, sel `py-3.5`); harga Gratis = badge `bg-success-soft text-success`, berbayar = koin + `≈ Rp…` `text-[13px] text-text-secondary`; status Terbit `bg-success-soft text-success`, Draf `border border-dashed border-input text-text-secondary`; jumlah kata `text-right tabular-nums`; kosong: ikon BookOpen `size-11 text-primary` + "Tulis bab pertama"
+- **Catatan:** server; `requireAdmin()`; id bukan uuid / tidak ada → 404. Jumlah kata per bab dari SQL (isi bab tidak dikirim)
+
+### ChapterEditor · ChapterEditorContent
+- **Path:** components/dashboard/ChapterEditor.tsx (client), components/dashboard/ChapterEditorContent.tsx (server)
+- **Dipakai di:** app/dashboard/(panel)/novel/[id]/bab/baru/page.tsx, …/bab/[babId]/page.tsx
+- **Referensi desain:** canvas → `DashEditor`
+- **Pola kelas kunci:** h1 "Bab N" + badge status; aksi kanan: kabar `role=status font-semibold text-success`, "Hapus bab" ghost `text-destructive`, Simpan draf (outline) + Terbitkan / Simpan perubahan (`size="sm" dash:min-h-9`); baris field Nomor `flex-[0_1_88px]` · Judul `flex-[1_1_240px]` · Harga `flex-[0_1_190px]` (petunjuk "0 berarti gratis"/rupiah); naskah `min-h-120 font-serif text-[17px] leading-[29px] px-5.5 py-5` + kaki "N kata · M paragraf"; pratinjau `max-w-97.5 flex-[1_1_340px]`, kartu `data-reader-theme bg-reader-bg text-reader-fg ring-1 ring-reader-line rounded-xl`, segmen tema Terang/Krem/Gelap `aria-pressed`
+- **Catatan:** pratinjau memakai token tema ruang baca yang sama (`data-reader-theme`) dan `splitParagraphs()`. Dialog hapus = AlertDialog seperti NovelManager. Kabar dari URL hanya dari daftar yang dikenal
+

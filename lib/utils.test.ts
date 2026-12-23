@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SLUG_PATTERN, slugify } from "@/lib/utils";
+import { SLUG_PATTERN, countWords, slugify, splitParagraphs } from "@/lib/utils";
 
 describe("slugify", () => {
   it("membuat slug dari judul", () => {
@@ -25,5 +25,17 @@ describe("SLUG_PATTERN", () => {
     expect(SLUG_PATTERN.test("a b")).toBe(false);
     expect(SLUG_PATTERN.test("a--b")).toBe(false);
     expect(SLUG_PATTERN.test("a-b-1")).toBe(true);
+  });
+});
+
+describe("splitParagraphs & countWords", () => {
+  it("memisah paragraf pada baris kosong, membuang paragraf kosong", () => {
+    expect(splitParagraphs("Satu.\n\nDua\nbaris.\n \n\n  Tiga.  ")).toEqual(["Satu.", "Dua\nbaris.", "Tiga."]);
+    expect(splitParagraphs("  \n\n ")).toEqual([]);
+  });
+
+  it("menghitung kata lintas spasi & baris baru", () => {
+    expect(countWords("“Bacakan,” katanya.\n\nKacamataku  tertinggal\tdi dapur.")).toBe(6);
+    expect(countWords("   ")).toBe(0);
   });
 });

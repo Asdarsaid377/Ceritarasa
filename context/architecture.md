@@ -67,7 +67,7 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   │   ├── login/page.tsx          → di luar route group: tanpa sidebar
 │   │   └── (panel)/                → route group: layout.tsx (requireAdmin + sidebar/drawer DashboardShell)
 │   │       ├── page.tsx            → Ringkasan
-│   │       ├── novel/ · novel/[id]/bab/ · banner/ · rak/ · genre/ · paket-koin/
+│   │       ├── novel/ · novel/[id]/bab/ (+ bab/baru, bab/[babId] = editor) · banner/ · rak/ · genre/ · paket-koin/
 │   │       └── pembaca/ · transaksi/ · komentar/ · pengaturan/
 │   └── api/
 │       ├── auth/[...all]/route.ts  → Handler Better Auth

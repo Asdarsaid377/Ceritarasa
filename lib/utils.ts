@@ -34,3 +34,16 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 }
+
+// Naskah bab = teks polos, paragraf dipisah baris kosong. Dipakai ruang baca & pratinjau editor dashboard.
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+}
+
+// Jumlah kata = potongan teks dipisah spasi/baris baru. Sama dengan hitungan SQL di lib/data/chapters.ts.
+export function countWords(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length
+}

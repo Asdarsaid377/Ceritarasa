@@ -13,19 +13,11 @@ import { getAppSettings } from "@/lib/data/settings";
 import { bundleOffer, coinsToRupiah, type RupiahRange } from "@/lib/pricing";
 import { parseReadingPrefs, READING_PREFS_COOKIE } from "@/lib/reading-prefs";
 import { getReader } from "@/lib/session";
-import { cn, formatCoins, formatRupiahRange } from "@/lib/utils";
+import { cn, formatCoins, formatRupiahRange, splitParagraphs } from "@/lib/utils";
 
 type Props = {
   params: Promise<{ novelSlug: string; no: string }>;
 };
-
-// Teks polos: paragraf dipisah baris kosong
-function splitParagraphs(text: string): string[] {
-  return text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-}
 
 // Kalimat pertama untuk pratinjau di sheet Tampilan baca
 function firstSentence(paragraphs: string[]): string {

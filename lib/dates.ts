@@ -19,6 +19,11 @@ export function formatRelativeDay(date: Date, now: Date = new Date()): string {
   return (sameYear ? shortFormat : longFormat).format(date).replace(/\./g, "");
 }
 
+// Tanggal lengkap, mis. "1 Des 2026" (tanggal terbit bab di dashboard)
+export function formatDate(date: Date): string {
+  return longFormat.format(date).replace(/\./g, "");
+}
+
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;

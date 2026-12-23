@@ -32,3 +32,13 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export const db = drizzle({ client: sql, schema, casing: "snake_case" });
+
+// Kode error PostgreSQL (mis. 23505 unik, 23503 FK) dari error Drizzle — driver error ada di `cause`.
+export function pgErrorCode(error: unknown): string | null {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && typeof current === "object" && current !== null; depth++) {
+    if ("code" in current && typeof current.code === "string") return current.code;
+    current = "cause" in current ? current.cause : null;
+  }
+  return null;
+}

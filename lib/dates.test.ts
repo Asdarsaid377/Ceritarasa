@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, formatRelativeDay, formatRelativeTime, jakartaDateKey, resolveDateRange } from "@/lib/dates";
+import { addDays, formatDate, formatRelativeDay, formatRelativeTime, jakartaDateKey, resolveDateRange } from "@/lib/dates";
 
 describe("jakartaDateKey", () => {
   it("pergantian hari mengikuti WIB (UTC+7), bukan UTC", () => {
@@ -69,5 +69,13 @@ describe("resolveDateRange", () => {
   it("addDays melewati bulan & tahun", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
+
+describe("formatDate", () => {
+  it("tanggal Asia/Jakarta dengan bulan singkat", () => {
+    expect(formatDate(new Date("2026-12-01T03:00:00Z"))).toBe("1 Des 2026");
+    // 31 Des 20:00 UTC = 1 Jan 03:00 WIB
+    expect(formatDate(new Date("2026-12-31T20:00:00Z"))).toBe("1 Jan 2027");
   });
 });

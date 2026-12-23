@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import { connection } from "next/server";
 
-import { db } from "@/db";
+import { db, pgErrorCode } from "@/db";
 import { chapters, novels, progress, readingEvents, unlocks } from "@/db/schema";
 
 // Cuplikan bab terkunci = N paragraf pertama (paragraf dipisah baris kosong)
@@ -201,5 +201,208 @@ export async function recordReadingEvent(
   } catch (error) {
     console.error("[data/chapters.recordReadingEvent]", error);
     return { success: false, error: "Event gagal dicatat" };
+  }
+}
+
+// ─── Dashboard (feature 15). Pemanggil wajib sudah lolos requireAdmin(). ────────────────────────────
+
+export const CHAPTER_NO_MAX = 9999;
+export const CHAPTER_TITLE_MAX = 120;
+export const CHAPTER_BODY_MAX = 100_000;
+export const CHAPTER_PRICE_MAX = 9999;
+
+// Jumlah kata dihitung di PostgreSQL (body tidak perlu dikirim ke aplikasi). Sama dengan countWords() di lib/utils.
+const wordsOf = (body: typeof chapters.body) =>
+  sql<number>`(select count(*) from unnest(regexp_split_to_array(${body}, '\\s+')) as w where w <> '')::int`;
+
+export type AdminChapterRow = {
+  id: string;
+  no: number;
+  title: string;
+  price: number;
+  state: (typeof chapters.$inferSelect)["state"];
+  publishedAt: Date | null;
+  words: number;
+};
+
+export type AdminNovelChapters = {
+  novel: { id: string; title: string; wordCount: number };
+  chapters: AdminChapterRow[];
+};
+
+// Daftar bab satu novel (semua status) untuk dashboard. null = novel tidak ada.
+export async function getAdminChapters(novelId: string): Promise<{ success: true; data: AdminNovelChapters | null } | { success: false; error: string }> {
+  await connection();
+  try {
+    const [novel] = await db
+      .select({ id: novels.id, title: novels.title, wordCount: novels.wordCount })
+      .from(novels)
+      .where(eq(novels.id, novelId));
+    if (!novel) return { success: true, data: null };
+    const rows = await db
+      .select({
+        id: chapters.id,
+        no: chapters.no,
+        title: chapters.title,
+        price: chapters.price,
+        state: chapters.state,
+        publishedAt: chapters.publishedAt,
+        words: wordsOf(chapters.body),
+      })
+      .from(chapters)
+      .where(eq(chapters.novelId, novelId))
+      .orderBy(asc(chapters.no));
+    return { success: true, data: { novel, chapters: rows } };
+  } catch (error) {
+    console.error("[data/chapters.getAdminChapters]", error);
+    return { success: false, error: "Daftar bab gagal dimuat" };
+  }
+}
+
+export type ChapterDraft = {
+  id: string | null;
+  no: number;
+  title: string;
+  body: string;
+  price: number;
+  state: (typeof chapters.$inferSelect)["state"];
+  // Bab yang sudah dibuka pembaca tidak bisa dihapus
+  hasUnlocks: boolean;
+};
+
+export type ChapterEditorData = { novel: { id: string; title: string }; chapter: ChapterDraft };
+
+// Data editor bab. chapterId null = bab baru (nomor = nomor terakhir + 1). null = novel/bab tidak ada.
+export async function getChapterForEditor(
+  novelId: string,
+  chapterId: string | null,
+): Promise<{ success: true; data: ChapterEditorData | null } | { success: false; error: string }> {
+  await connection();
+  try {
+    const [novel] = await db.select({ id: novels.id, title: novels.title }).from(novels).where(eq(novels.id, novelId));
+    if (!novel) return { success: true, data: null };
+    if (chapterId === null) {
+      const [{ maxNo }] = await db
+        .select({ maxNo: sql<number>`coalesce(max(${chapters.no}), 0)::int` })
+        .from(chapters)
+        .where(eq(chapters.novelId, novelId));
+      return {
+        success: true,
+        data: { novel, chapter: { id: null, no: maxNo + 1, title: "", body: "", price: 0, state: "draft", hasUnlocks: false } },
+      };
+    }
+    const [chapter] = await db
+      .select({
+        id: chapters.id,
+        no: chapters.no,
+        title: chapters.title,
+        body: chapters.body,
+        price: chapters.price,
+        state: chapters.state,
+        hasUnlocks: sql<boolean>`exists (select 1 from ${unlocks} where ${unlocks.chapterId} = ${chapters.id})`,
+      })
+      .from(chapters)
+      .where(and(eq(chapters.id, chapterId), eq(chapters.novelId, novelId)));
+    if (!chapter) return { success: true, data: null };
+    return { success: true, data: { novel, chapter } };
+  } catch (error) {
+    console.error("[data/chapters.getChapterForEditor]", error);
+    return { success: false, error: "Bab gagal dimuat" };
+  }
+}
+
+export type ChapterInput = { no: number; title: string; body: string; price: number; publish: boolean };
+export type ChapterWriteError = "NOT_FOUND" | "NO_TAKEN" | "ALREADY_PUBLISHED" | "UNKNOWN";
+
+// Hitung ulang novels.word_count = jumlah kata semua bab terbit. Dipanggil di dalam transaksi yang mengubah bab.
+async function recomputeWordCount(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], novelId: string): Promise<void> {
+  await tx
+    .update(novels)
+    .set({
+      wordCount: sql`(select coalesce(sum(${wordsOf(chapters.body)}), 0)::int from ${chapters} where ${chapters.novelId} = ${novelId} and ${chapters.state} = 'published')`,
+    })
+    .where(eq(novels.id, novelId));
+}
+
+// Simpan bab (baru atau ubah). publish = true → terbit (published_at diisi sekali, saat pertama terbit).
+// Bab terbit tidak bisa dikembalikan ke draf: pembaca yang sudah membayar harus tetap bisa membacanya.
+// Harga baru hanya berlaku untuk pembukaan berikutnya — unlocks (price_paid) tidak disentuh.
+export async function saveChapter(
+  novelId: string,
+  chapterId: string | null,
+  input: ChapterInput,
+): Promise<{ success: true; id: string; published: boolean } | { success: false; error: ChapterWriteError }> {
+  try {
+    return await db.transaction(async (tx) => {
+      // Kunci baris novel: penyimpanan bab paralel tidak saling menimpa word_count
+      const [novel] = await tx.select({ id: novels.id }).from(novels).where(eq(novels.id, novelId)).for("update");
+      if (!novel) return { success: false, error: "NOT_FOUND" } as const;
+      const values = { no: input.no, title: input.title, body: input.body, price: input.price };
+      let id: string;
+      let published: boolean;
+      if (chapterId === null) {
+        published = input.publish;
+        const [row] = await tx
+          .insert(chapters)
+          .values({ ...values, novelId, state: published ? "published" : "draft", publishedAt: published ? new Date() : null })
+          .returning({ id: chapters.id });
+        id = row.id;
+      } else {
+        const [current] = await tx
+          .select({ state: chapters.state, publishedAt: chapters.publishedAt })
+          .from(chapters)
+          .where(and(eq(chapters.id, chapterId), eq(chapters.novelId, novelId)))
+          .for("update");
+        if (!current) return { success: false, error: "NOT_FOUND" } as const;
+        if (current.state === "published" && !input.publish) return { success: false, error: "ALREADY_PUBLISHED" } as const;
+        published = input.publish;
+        await tx
+          .update(chapters)
+          .set({
+            ...values,
+            state: published ? "published" : "draft",
+            publishedAt: published ? (current.publishedAt ?? new Date()) : null,
+          })
+          .where(eq(chapters.id, chapterId));
+        id = chapterId;
+      }
+      await recomputeWordCount(tx, novelId);
+      return { success: true, id, published } as const;
+    });
+  } catch (error) {
+    if (pgErrorCode(error) === "23505") return { success: false, error: "NO_TAKEN" };
+    console.error("[data/chapters.saveChapter]", error);
+    return { success: false, error: "UNKNOWN" };
+  }
+}
+
+export type DeleteChapterError = "NOT_FOUND" | "HAS_UNLOCKS" | "UNKNOWN";
+
+// Hapus bab. Ditolak bila sudah dibuka pembaca (unlocks wajib tetap ada; FK RESTRICT sebagai cadangan).
+export async function deleteChapter(
+  novelId: string,
+  chapterId: string,
+): Promise<{ success: true } | { success: false; error: DeleteChapterError }> {
+  try {
+    return await db.transaction(async (tx) => {
+      const [novel] = await tx.select({ id: novels.id }).from(novels).where(eq(novels.id, novelId)).for("update");
+      if (!novel) return { success: false, error: "NOT_FOUND" } as const;
+      const [{ unlocked }] = await tx
+        .select({ unlocked: sql<number>`count(*)::int` })
+        .from(unlocks)
+        .where(eq(unlocks.chapterId, chapterId));
+      if (unlocked > 0) return { success: false, error: "HAS_UNLOCKS" } as const;
+      const deleted = await tx
+        .delete(chapters)
+        .where(and(eq(chapters.id, chapterId), eq(chapters.novelId, novelId)))
+        .returning({ id: chapters.id });
+      if (deleted.length === 0) return { success: false, error: "NOT_FOUND" } as const;
+      await recomputeWordCount(tx, novelId);
+      return { success: true } as const;
+    });
+  } catch (error) {
+    if (pgErrorCode(error) === "23503") return { success: false, error: "HAS_UNLOCKS" };
+    console.error("[data/chapters.deleteChapter]", error);
+    return { success: false, error: "UNKNOWN" };
   }
 }
