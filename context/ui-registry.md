@@ -138,7 +138,7 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 
 ### BannerCarousel
 - **Path:** components/reader/BannerCarousel.tsx
-- **Dipakai di:** HomeContent
+- **Dipakai di:** HomeContent; `bannerCardClass` + `BannerCardContent` juga di pratinjau BannerManager
 - **Referensi desain:** canvas → `Beranda` (section "Banner")
 - **Pola kelas kunci:** ul `scrollbar-none flex snap-x snap-mandatory gap-3 overflow-x-auto px-4`; li `snap-center w-[calc(100%-44px)]` (satu banner: `w-full`, tanpa titik); kartu `min-h-51 rounded-xl px-5 pt-5`, warna bergantian `bg-primary`/`bg-secondary` + pita bawah `h-2 bg-primary-hover`/`bg-secondary-hover`; judul `font-serif text-[22px] leading-[29px]`; sampul `w-26 self-end mb-2`; titik `h-1.5`, aktif `w-5 bg-primary`, lain `w-1.5 bg-input`, `role="img"` "Banner X dari N"
 - **Catatan:** client (posisi titik dari scroll). Pita bawah desain `#4A162B`/`#CDB9BC` → didekati dengan token hover agar tanpa hex
@@ -396,4 +396,25 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Referensi desain:** canvas → `DashEditor`
 - **Pola kelas kunci:** h1 "Bab N" + badge status; aksi kanan: kabar `role=status font-semibold text-success`, "Hapus bab" ghost `text-destructive`, Simpan draf (outline) + Terbitkan / Simpan perubahan (`size="sm" dash:min-h-9`); baris field Nomor `flex-[0_1_88px]` · Judul `flex-[1_1_240px]` · Harga `flex-[0_1_190px]` (petunjuk "0 berarti gratis"/rupiah); naskah `min-h-120 font-serif text-[17px] leading-[29px] px-5.5 py-5` + kaki "N kata · M paragraf"; pratinjau `max-w-97.5 flex-[1_1_340px]`, kartu `data-reader-theme bg-reader-bg text-reader-fg ring-1 ring-reader-line rounded-xl`, segmen tema Terang/Krem/Gelap `aria-pressed`
 - **Catatan:** pratinjau memakai token tema ruang baca yang sama (`data-reader-theme`) dan `splitParagraphs()`. Dialog hapus = AlertDialog seperti NovelManager. Kabar dari URL hanya dari daftar yang dikenal
+
+### SidePanel · PanelHeader · PanelFooter
+- **Path:** components/dashboard/SidePanel.tsx
+- **Dipakai di:** BannerManager, ShelfManager (NovelManager memakai pola yang sama secara langsung)
+- **Referensi desain:** canvas → `DashBannerForm` (560px), `DashRakForm` / `DashNovelForm` (600px)
+- **Pola kelas kunci:** Dialog base-ui `fixed inset-y-0 right-0 w-full max-w-140` (`wide` → `max-w-150`) `bg-popover`, geser `translate-x-full`; kepala `border-b py-3.5 pr-3.5 pl-6` + tutup `size-11`; kaki `border-t px-6 py-3.5` error `role=alert` + Batal/Simpan `size="sm" dash:min-h-9`
+- **Catatan:** client. Isi form = `<form>` anak langsung Popup (`flex h-full flex-col`), body `overflow-y-auto px-6 py-5 gap-4.5`
+
+### OrderButtons
+- **Path:** components/dashboard/OrderButtons.tsx
+- **Dipakai di:** BannerManager, ShelfManager (tabel & isi rak)
+- **Referensi desain:** canvas → `DashBanner` kolom Urutan, `DashRakForm`
+- **Pola kelas kunci:** nomor `w-5 tabular-nums` + tombol `size-9 rounded-lg hover:bg-accent disabled:opacity-40`, ikon ArrowUp/ArrowDown `size-4.5`
+- **Catatan:** label aksesibel "Naikkan/Turunkan <label>"; ujung daftar → tombol nonaktif
+
+### BannerManager · ShelfManager · HomeContentAdmin
+- **Path:** components/dashboard/BannerManager.tsx, ShelfManager.tsx (client), HomeContentAdmin.tsx (server: `BannersContent`, `ShelvesContent`)
+- **Dipakai di:** app/dashboard/(panel)/banner/page.tsx, app/dashboard/(panel)/rak/page.tsx
+- **Referensi desain:** canvas → `DashBanner`, `DashBannerForm`, `DashBannerKosong`, `DashRakBeranda`, `DashRakForm`, `DashRakKosong`
+- **Pola kelas kunci:** tabel seperti NovelManager (`min-w-225` / `min-w-190`); judul+ajakan di `th scope=row`; pratinjau banner `rounded-lg bg-surface-secondary p-5` berisi `bannerCardClass(0)` `w-86.5 max-w-full`; penghitung `n/60`; isi rak `ol` dalam `rounded-lg border` baris `border-t py-2 pr-2 pl-3` sampul `mini` w-7 + judul `font-semibold` + meta "Genre · Status" `text-[13px] text-text-secondary`; kosong `min-h-105` ikon `size-11 text-primary`
+- **Catatan:** switch tampil optimistis; naik/turun lewat `moveHomeItemAction` (nonaktif selama berjalan). Data `lib/data/home.ts`, action `actions/home.ts`
 
