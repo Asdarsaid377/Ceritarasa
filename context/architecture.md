@@ -54,7 +54,10 @@ Kenapa bukan Supabase: aplikasi ini kecil, satu owner, dan logika paling sensiti
 │   ├── globals.css                 → Import Tailwind + @theme tokens
 │   ├── layout.tsx                  → Root layout (font, metadata dari settings)
 │   ├── manifest.ts                 → PWA manifest
+│   ├── icon.svg · apple-icon.png · favicon.ico → Ikon aplikasi (ikon PWA 192/512/maskable di public/icons/)
+│   ├── not-found.tsx · global-error.tsx → 404 umum (juga untuk dashboard) & galat root layout
 │   ├── (reader)/                   → Aplikasi pembaca (bottom nav)
+│   │   ├── not-found.tsx · error.tsx → 404 & galat di dalam shell pembaca
 │   │   ├── layout.tsx              → Shell + gerbang usia
 │   │   ├── page.tsx                → Beranda
 │   │   ├── jelajah/layout.tsx · page.tsx → layout memegang kotak cari (tidak di-remount saat ?q= berubah)

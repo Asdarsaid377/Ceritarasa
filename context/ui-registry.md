@@ -446,3 +446,14 @@ Setelah membangun component apapun — update file ini dengan format entry di ba
 - **Pola kelas kunci:** dua kolom `flex flex-wrap gap-8` (kiri `flex-[999_1_480px] gap-5`, kanan `aside` pratinjau `flex-[1_1_300px] max-w-85`); kartu `Section` `rounded-xl border bg-card px-6 pt-5 pb-6 gap-4.5` + `h2 text-base font-semibold`; textarea `compactField h-21 resize-y py-2.5`; angka `w-24` + satuan; peringatan gerbang mati `role=alert bg-warning-soft text-warning font-semibold`; pratinjau gerbang `rounded-xl bg-primary` judul `font-serif text-[42px] leading-12` + lembar `rounded-t-[20px] bg-popover`; toast `fixed right-6 bottom-6 bg-foreground text-card shadow-toast rounded-lg` + tombol Tutup
 - **Catatan:** tombol Simpan di header (submit form `contents`). Pratinjau meniru AgeGate (tombol `aria-hidden`)
 
+
+### PageNotice · halaman 404 & galat
+- **Path:** components/reader/PageNotice.tsx (tanpa state, dipakai server & client); app/not-found.tsx, app/(reader)/not-found.tsx, app/(reader)/error.tsx, app/dashboard/(panel)/error.tsx, app/global-error.tsx
+- **Referensi desain:** tidak ada artboard — dibangun dari ui-rules.md + ui-tokens.md atas izin user (2026-12-23)
+- **Pola kelas kunci:** pola empty state pembaca `flex flex-1 flex-col items-center justify-center gap-2 px-7 py-10 text-center`, ikon lucide `size-11 text-primary` stroke 1.6 (BookX untuk 404, CloudOff untuk galat), `h1 mt-2 text-xl leading-7 font-semibold text-balance`, teks `mb-3 max-w-[20em] text-balance text-text-secondary`, satu tombol utama (`buttonVariants()` + `hover:bg-primary-hover`). Root 404 & global-error meniru bingkai pembaca `max-w-120 bg-background ring-1 ring-border` di atas `bg-surface-secondary`. Galat dashboard memakai kotak empty state dashboard `min-h-105 rounded-xl border bg-card`
+- **Catatan:** 404 root dipakai juga untuk dashboard (non-admin tidak pernah melihat sidebar); 404 pembaca di dalam shell (di balik gerbang usia). Galat tidak pernah menampilkan pesan asli; tombol "Coba lagi" memanggil `retry()`. global-error punya `<html>/<body>` sendiri + impor globals.css + `<title>`
+
+### Ikon aplikasi
+- **Path:** app/icon.svg (favicon modern, sudut membulat), app/favicon.ico (PNG-in-ICO 16/32/48), app/apple-icon.png (180), public/icons/icon-192.png, icon-512.png, icon-maskable-512.png
+- **Referensi desain:** tidak ada artboard — dari token atas izin user (2026-12-23)
+- **Pola:** buku terbuka (path lucide BookOpen, stroke 1.8) warna `--primary-foreground` #fff9f8 di atas `--primary` #7b2d4b; tanpa huruf karena nama aplikasi bisa diganti. Maskable: buku 46% lebar (dalam zona aman). Dibuat ulang lewat skrip Playwright yang merender SVG (bukan bagian repo)

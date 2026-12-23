@@ -7,8 +7,8 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 ## Status Saat Ini
 
 **Phase:** 4 — Penyelesaian Prototipe
-**Terakhir selesai:** 20 Pengaturan (diverifikasi E2E 2026-12-23, belum dicek user)
-**Sedang dikerjakan:** 21 PWA & Polishing — sebagian: manifest, judul tab & theme color dari Pengaturan, audit teks mati selesai (E2E 2026-12-23). **Menunggu:** desain/izin untuk ikon aplikasi (192/512 px, syarat "Tambahkan ke layar utama") dan halaman 404/galat; uji di HP nyata oleh user
+**Terakhir selesai:** 21 PWA & Polishing → **Milestone Prototipe** (diverifikasi E2E 2026-12-23, belum dicek user; pemasangan di HP nyata perlu dicek user)
+**Sedang dikerjakan:** — (22–26 menunggu input eksternal: kredensial Google OAuth, penyedia WhatsApp OTP, gateway QRIS, server produksi)
 **Berikutnya:** 22 Login Google & WhatsApp OTP (butuh kredensial eksternal)
 
 ---
@@ -46,7 +46,7 @@ Update file ini setiap selesai satu feature. Claude Code yang membaca file ini h
 
 ### Phase 4 — Penyelesaian Prototipe
 
-- [ ] 21 PWA & Polishing → **Milestone Prototipe**
+- [x] 21 PWA & Polishing → **Milestone Prototipe**
 
 ### Phase 5 — Rilis Tertutup
 
@@ -153,5 +153,7 @@ _Format: tanggal — keputusan — alasan._
 - 2026-12-23 — (20) Pengaturan disimpan semua sekaligus (upsert per kunci dalam satu transaksi) setelah divalidasi `appSettingsSchema`; teks di-trim di server. Batas dipindah ke `SETTINGS_LIMITS` di `lib/settings.ts` (dipakai form & zod). Keterangan "butuh N hari untuk membuka satu bab" dan contoh diskon memakai `typicalChapterPrice()` (bukan 25 dari mock); diskon 0% = bundel tidak ditawarkan. Toast "Tersimpan…" tetap sampai ditutup atau isian diubah (sesuai artboard). Token baru `--shadow-toast`.
 - 2026-12-23 — (21) Judul tab = `<judul halaman> · <nama aplikasi>` (template di root `generateMetadata`), deskripsi = slogan; nama & slogan dibaca lewat `getAppIdentity()` (`"use cache"`, tag `settings`, profil `minutes`) yang juga dipakai `app/manifest.ts`. `saveSettingsAction` memanggil `updateTag("settings")`. Judul statis ditambah ke Jelajah, Rak, Dompet, Komentar; detail novel & ruang baca sengaja tetap nama aplikasi (judul novel 18+ tidak muncul di tab sebelum gerbang). `theme_color`/`background_color` manifest & `viewport.themeColor` = nilai token `--primary`/`--background` (manifest tidak bisa membaca CSS var). Audit: tidak ada harga/promosi/nama aplikasi yang ditulis mati di komponen.
 - 2026-12-23 — (21) Ikon PWA dan halaman 404/galat belum dibuat: tidak ada artboard (aturan referensi desain). Tanpa ikon 192/512 px browser belum menawarkan pemasangan; manifest sudah siap menerima `icons`.
+- 2026-12-23 — (21) Ikon & halaman 404/galat dibuat tanpa artboard atas izin user (opsi b: ui-rules + ui-tokens). Ikon = buku terbuka #fff9f8 di atas --primary, tanpa huruf (nama aplikasi bisa diganti); manifest punya 192, 512, dan maskable 512. Menggantikan catatan (21) sebelumnya bahwa ikon/404 belum dibuat dan catatan (07) soal 404 bawaan Next.
+- 2026-12-23 — (21) 404 root (`app/not-found.tsx`) melayani URL tak dikenal dan notFound() di dashboard — sengaja tidak ada not-found di bawah `dashboard/(panel)` agar non-admin tidak pernah melihat sidebar. 404 pembaca (`app/(reader)/not-found.tsx`) tampil di dalam shell, jadi pengunjung yang belum lolos gerbang usia tetap melihat gerbang (ada/tidaknya novel tidak bocor). error.tsx di `(reader)` dan `dashboard/(panel)` (di dalam layout yang sudah requireAdmin) + global-error; pesan galat asli tidak pernah ditampilkan.
 - 2026-12-23 — (14) Setelah setiap perubahan dashboard: `revalidatePath("/", "layout")` — pembaca langsung melihat judul/visibilitas baru.
 - 2026-12-23 — (13) Rentang tanggal lewat search params `?rentang=7|30|kustom&dari&sampai` (default 30 hari, hari kalender Asia/Jakarta, `resolveDateRange` di `lib/dates.ts`); funnel default = novel pertama (abjad) yang punya bab terbit.
